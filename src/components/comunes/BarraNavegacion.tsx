@@ -23,8 +23,8 @@ export function BarraNavegacion() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-linea bg-white">
-      <nav aria-label="Principal" className="mx-auto flex h-18 max-w-7xl items-center gap-8 px-4 sm:px-6">
-        <Logo className="h-11" />
+      <nav aria-label="Principal" className="mx-auto flex h-20 max-w-7xl items-center gap-8 px-4 sm:px-6">
+        <Logo className="h-16" />
 
         <ul className="hidden items-center gap-6 xl:flex">
           {ENLACES.map((enlace) => (
