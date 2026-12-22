@@ -1,0 +1,239 @@
+# Plan de migración: Desarrollo-Software-1 → Faro Visor Buenaventura
+
+Este documento guía la reescritura de la antigua "Plataforma de Reporte y Atención de Quejas Ciudadanas"
+(`../Desarrollo-Software-1`) como **Faro Visor Buenaventura**, con una estructura de carpetas similar a la de
+Tempest-Tura.
+
+**Decisiones tomadas**
+
+| Tema | Decisión |
+|------|----------|
+| Backend | **Se mantiene Supabase** (Auth, Postgres, Storage, Edge Functions). Se conserva el esquema actual de la BD. |
+| Lenguaje | **TypeScript** estricto. |
+| Enrutamiento | **React Router** con rutas reales (`/`, `/iniciar-sesion`, `/panel/...`), no la máquina de estados del `App.tsx` viejo. |
+| Estilos | **Tailwind CSS v4** con los tokens de marca en `src/styles/globals.css`. Sin CSS compilado versionado. |
+| Gestor de paquetes | **pnpm**. |
+| Idioma del código | Español para nombres de dominio (`reporteService`, `SeccionHero`), igual que Tempest-Tura. |
+
+---
+
+## 1. Diagnóstico del proyecto antiguo
+
+**Stack:** React 18, Vite 6, Supabase JS, shadcn/ui (Radix), Tailwind, Leaflet, motion. Unas 38.000 líneas en `src/`.
+
+### 1.1 Seguridad (resolver antes de cualquier otra cosa)
+
+- [ ] **`src/utils/superadmin.ts` contiene en texto plano la contraseña del superadministrador** y está
+      versionado en git; además termina dentro del bundle público de JavaScript. **Hay que cambiar esa contraseña
+      en Supabase ya**, aunque el proyecto viejo deje de usarse. No se migra este archivo.
+- [ ] **`.env` está versionado en git.** Hay que revisar qué contiene, rotar cualquier secreto que no sea la clave
+      anónima y sacarlo del repositorio. En el proyecto nuevo `.env` ya está en `.gitignore` y existe `.env.example`.
+- [ ] `src/supabase/info.tsx` escribe el `projectId` y la clave anónima en el código. La clave anónima es pública
+      por diseño, pero solo es segura si **todas las tablas tienen RLS (Row Level Security)** bien configurado.
+      Hay que revisar las políticas antes de producción. En el proyecto nuevo, las credenciales vienen de variables de entorno.
+- [ ] `App.tsx` trata de forma especial a un usuario con id `'super-admin-id'` (no cierra su sesión en Supabase).
+      Es un atajo inseguro: el rol debe salir siempre de la tabla `usuario`.
+
+### 1.2 Estructura y deuda técnica
+
+| Problema | Dónde | Qué hacer |
+|----------|-------|-----------|
+| No hay router: toda la navegación es un `useState<AppView>` con 15 vistas | `src/App.tsx` | Rutas de React Router + `ProtectedRoute` por rol |
+| Capa de datos monolítica (1.855 líneas, 14 servicios en un archivo) | `src/supabase/database.tsx` | Un archivo por dominio en `src/api/` |
+| 45 componentes UI duplicados con sufijo `-1` (copias idénticas) | `src/components/ui/*-1.tsx` | No se migran |
+| Proyecto anidado sobrante | `src/src/`, `src/_conflicting_config/` | No se migra |
+| Build versionado en git | `build/` | No se migra (`dist/` está en `.gitignore`) |
+| CSS de 5.429 líneas (Tailwind compilado) + `globals.css` de 590 | `src/index.css`, `src/styles/` | Se reemplaza por Tailwind v4 + tokens |
+| Componentes gigantes | `CitizenCaseDetail` (1.463), `UserDashboard` (1.077), `EntityResponsePanelNew` (908), `EntidadesGestionPanel` (876) | Dividir en página + componentes + hooks |
+| Variantes "New" / "Updated" conviviendo | `EntityCaseDetail(New)`, `EntityResponsePanel(New)`, `UserDashboard(Updated)` | Migrar solo la que está en uso |
+| Versiones `"*"` en dependencias, `@types/react` 19 con React 18 | `package.json` | Versiones fijadas en el proyecto nuevo |
+| Muchos `console.log` con emojis en el flujo de auth | `App.tsx`, servicios | Quitar; errores con `toast` |
+
+**Sin importaciones (probablemente código muerto, confirmar antes de descartar):** `EntityResponsePanel`,
+`AdminDashboardWrapper`, `UserDashboardUpdated`, `usuario/CaseDetail`, `StatsCards`, `InteractiveMap`,
+`MapSelector`, `PWANotifications`, `VerifyPin`, `hooks/useUserRole`, `supabase/hooks.tsx`.
+
+### 1.3 Lo que sí vale la pena conservar
+
+- El **esquema de la BD** (`BD/Ds-19-11-2025.sql`, `supabase/migrations/`): `usuario`, `reporte`,
+  `respuesta_entidad`, `entidad`, `tipo_entidad`, `adjunto`, `calificacion`, `notificaciones`,
+  `auditoria_reporte`, `testimonios`, `configuracion_imagenes`, `ubicacion_reporte`, `historial_sesion`,
+  `metrica_gestion`, `clasificacion_automatica`.
+- Los **roles**: `ciudadano`, `entidad`, `admin`, `admin_super`.
+- Los **estados del reporte**: `registrado → en revisión → en proceso → cerrado → cerrado y aprobado`
+  (ya en `src/constants/reportes.ts`).
+- Las **10 categorías** y la clasificación automática por palabras clave (`UserDashboard.tsx`, `autoClassifyCategory`).
+- La **Edge Function** `send-email` con sus plantillas, y el *keepalive* de Supabase (script + GitHub Action + cron).
+- La lógica de **Leaflet** (`utils/leafletLoader.ts`, `leafletConfig.ts`); conviene pasarla a `react-leaflet`.
+
+---
+
+## 2. Estructura objetivo
+
+Calcada de Tempest-Tura, cambiando `api/axios.ts` por el cliente de Supabase:
+
+```
+Faro-Visor-Buenaventura/
+├── docs/                      # Este plan y documentación del proyecto
+├── public/                    # favicon, íconos PWA, manifest, robots
+├── supabase/                  # (Fase 6) config.toml, migrations/, functions/send-email/
+├── .github/workflows/         # (Fase 6) supabase-keepalive.yml
+└── src/
+    ├── api/                   # Acceso a datos: un servicio por dominio
+    │   ├── supabase.ts        #   cliente único (✅ hecho)
+    │   ├── authService.ts
+    │   ├── usuarioService.ts
+    │   ├── reporteService.ts
+    │   ├── respuestaService.ts
+    │   ├── entidadService.ts
+    │   ├── adjuntoService.ts  #   + subida a Storage (antes supabase/storage.tsx)
+    │   ├── notificacionService.ts
+    │   ├── estadisticasService.ts
+    │   ├── auditoriaService.ts
+    │   └── contenidoService.ts  # testimonios + configuracion_imagenes
+    ├── assets/                # logo, marca, imágenes
+    ├── components/
+    │   ├── ui/                # primitivas (botón, input, diálogo…) — solo las que se usen
+    │   ├── comunes/           # BarraNavegacion, PiePagina, Logo, MapaReportes… (✅ parcial)
+    │   ├── landing/           # secciones de la landing (✅ hecho)
+    │   ├── autenticacion/     # formularios de login, registro, recuperación
+    │   ├── ciudadano/         # layout, sidebar y piezas del panel ciudadano
+    │   ├── entidad/           # layout y piezas del panel de entidad
+    │   ├── admin/             # layout y piezas del panel admin / superadmin
+    │   └── ProtectedRoute.tsx
+    ├── constants/             # categorías, estados, prioridades (✅ hecho)
+    ├── hooks/                 # useSeo (✅), useSesion, useNotificaciones, useEsMovil…
+    ├── lib/                   # utilidades (cn ✅, fechas, clasificación automática)
+    ├── pages/
+    │   ├── Landing.tsx        # ✅
+    │   ├── IniciarSesion.tsx, Registrarse.tsx, RecuperarContrasena.tsx, RestablecerContrasena.tsx
+    │   ├── MapaReportes.tsx   # mapa público
+    │   ├── PanelCiudadano/    # Inicio, NuevoReporte, MisReportes, DetalleReporte, Perfil
+    │   ├── PanelEntidad/      # Inicio, Casos, DetalleCaso, Mapa, Estadisticas
+    │   ├── PanelAdmin/        # Inicio, Verificacion, Casos, Entidades, Usuarios, Estadisticas,
+    │   │                      #   Testimonios*, Imagenes*, Auditoria*   (* solo superadmin)
+    │   └── PaginaNoEncontrada.tsx  # ✅
+    ├── styles/globals.css     # tokens de marca (✅)
+    ├── types/                 # database.ts generado con `supabase gen types typescript`
+    ├── routes.tsx             # ✅ (con rutas temporales "en construcción")
+    ├── App.tsx / main.tsx     # ✅
+```
+
+### 2.1 Rutas
+
+| Ruta | Rol | Reemplaza a (vista vieja) |
+|------|-----|---------------------------|
+| `/` | público | `landing` |
+| `/iniciar-sesion` | público | `login` |
+| `/registrarse` | público | `register` |
+| `/recuperar-contrasena` | público | `forgotPassword` |
+| `/restablecer-contrasena` | público (enlace del correo) | `resetPassword`, `resetSuccess` |
+| `/mapa` | público | nuevo |
+| `/panel` | `ciudadano` | `welcomeUser`, `userDashboard` |
+| `/panel/entidad` | `entidad` | `welcomeEntidad`, `entityDashboard` |
+| `/panel/admin` | `admin`, `admin_super` | `welcomeAdmin`, `adminDashboard`, `welcomeSuperAdmin`, `superAdminDashboard` |
+
+Las pantallas `Welcome*` y `GoodbyeScreen` (animaciones de varios segundos entre login y panel) se reemplazan
+por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
+
+---
+
+## 3. Mapa de archivos: de dónde a dónde
+
+| Antiguo (`Desarrollo-Software-1/src/…`) | Nuevo (`src/…`) | Notas |
+|---|---|---|
+| `App.tsx` (auth + navegación) | `routes.tsx`, `components/ProtectedRoute.tsx`, `hooks/useSesion.ts` | La creación del perfil tras el primer login pasa a `authService` |
+| `supabase/client.tsx`, `info.tsx` | `api/supabase.ts` | ✅ Credenciales por `.env` |
+| `supabase/database.tsx` | `api/*Service.ts` | Separar por dominio; tipos a `types/database.ts` |
+| `supabase/storage.tsx` | `api/adjuntoService.ts` | |
+| `supabase/hooks.tsx` | — | Sin uso |
+| `services/emailService.ts` | `api/notificacionService.ts` | Llama a la Edge Function `send-email` |
+| `utils/superadmin.ts` | — | **No migrar.** Ver §1.1 |
+| `utils/leafletLoader.ts`, `leafletConfig.ts` | `components/comunes/MapaReportes.tsx` + `react-leaflet` | |
+| `hooks/use-mobile.tsx`, `use-toast.ts` | `hooks/useEsMovil.ts`, `sonner` | |
+| `hooks/useServiceWorker.ts`, `useUpdateNotification.ts` | `hooks/` | Fase 6 (PWA) |
+| `components/compartidos/LandingPage.tsx` | `pages/Landing.tsx` + `components/landing/*` | ✅ Rediseñada |
+| `components/compartidos/NotificationBell.tsx`, `NotificationsPanel.tsx` | `components/comunes/CampanaNotificaciones.tsx` | |
+| `components/compartidos/RichTextEditor.tsx` | `components/ui/EditorTexto.tsx` | Solo si las respuestas necesitan formato |
+| `components/compartidos/TestimoniosPanel.tsx` | `pages/PanelAdmin/Testimonios.tsx` | |
+| `components/compartidos/ImageSettingsPanel.tsx` | `pages/PanelAdmin/Imagenes.tsx` | Evaluar si sigue haciendo falta (la landing nueva no usa imágenes del CMS) |
+| `components/autenticacion/Login.tsx` | `pages/IniciarSesion.tsx` + `components/autenticacion/FormularioLogin.tsx` | |
+| `components/autenticacion/Register.tsx` | `pages/Registrarse.tsx` + `components/autenticacion/FormularioRegistro.tsx` | |
+| `components/autenticacion/ForgotPassword.tsx` | `pages/RecuperarContrasena.tsx` | |
+| `components/autenticacion/ResetPassword.tsx` + `PasswordResetSuccess.tsx` | `pages/RestablecerContrasena.tsx` | Unificar |
+| `components/autenticacion/GoodbyeScreen.tsx`, `*/Welcome*.tsx` | — | Reemplazar por toasts |
+| `components/usuario/UserDashboard.tsx` | `pages/PanelCiudadano/Inicio.tsx`, `NuevoReporte.tsx` | Extraer clasificación automática a `lib/clasificarReporte.ts` |
+| `components/usuario/CaseList.tsx`, `CaseTracker.tsx` | `pages/PanelCiudadano/MisReportes.tsx`, `components/comunes/LineaEstados.tsx` | |
+| `components/usuario/CitizenCaseDetail.tsx` | `pages/PanelCiudadano/DetalleReporte.tsx` + componentes | Dividir (1.463 líneas) |
+| `components/usuario/UserProfileSettings.tsx` | `pages/PanelCiudadano/Perfil.tsx` | |
+| `components/entidad/EntityDashboard.tsx` | `components/entidad/EntidadLayout.tsx` + `pages/PanelEntidad/Inicio.tsx` | |
+| `components/entidad/EntityCaseManagement.tsx` | `pages/PanelEntidad/Casos.tsx` | |
+| `components/entidad/EntityCaseDetail(New).tsx`, `EntityResponsePanelNew.tsx` | `pages/PanelEntidad/DetalleCaso.tsx` | Quedarse solo con la versión en uso |
+| `components/entidad/EntityMapView.tsx` | `pages/PanelEntidad/Mapa.tsx` | Reusar `MapaReportes` |
+| `components/entidad/EntityDashboardStats.tsx` | `pages/PanelEntidad/Estadisticas.tsx` | |
+| `components/entidad/EntidadesGestionPanel.tsx` | `pages/PanelAdmin/Entidades.tsx` | Es un panel de admin, no de entidad |
+| `components/administrador/AdminDashboard.tsx`, `AdminPanel.tsx` | `components/admin/AdminLayout.tsx` + `pages/PanelAdmin/Inicio.tsx` | |
+| `components/administrador/AdminVerificador.tsx` | `pages/PanelAdmin/Verificacion.tsx` | |
+| `components/administrador/AdminCaseList.tsx`, `AdminCaseDetail.tsx`, `AdminGestionPanel.tsx` | `pages/PanelAdmin/Casos.tsx`, `DetalleCaso.tsx` | |
+| `components/administrador/AdminStatistics.tsx` | `pages/PanelAdmin/Estadisticas.tsx` | `recharts` |
+| `components/superadministrador/SuperAdminDashboard.tsx` | `pages/PanelAdmin/*` con secciones condicionadas a `admin_super` | Un solo panel admin, no dos |
+| `components/mapa/*` | `components/comunes/MapaReportes.tsx`, `SelectorUbicacion.tsx` | Unificar 5 componentes en 2 |
+| `components/ui/*.tsx` (shadcn) | `components/ui/` | Traer **solo** las que se usen, sin las copias `-1` |
+| `components/figma/ImageWithFallback.tsx` | `components/ui/ImagenConRespaldo.tsx` | Si se necesita |
+| `supabase/` (raíz), `BD/`, `scripts/`, `.github/` | mismas rutas en la raíz del proyecto nuevo | Fase 6 |
+
+---
+
+## 4. Fases
+
+### Fase 0: Base y landing ✅
+
+- [x] Plantilla convertida a TypeScript; Tailwind v4, React Router, Supabase JS, lucide-react
+- [x] Estructura de carpetas, alias `@/` → `src/`
+- [x] Identidad visual a partir del logo (tokens en `styles/globals.css`, tipografía Archivo)
+- [x] Favicon, íconos PWA y `manifest.json` generados desde el logo
+- [x] Landing: hero con faro animado, categorías, seguimiento por estados, entidades, preguntas frecuentes
+- [x] Rutas con páginas temporales "en construcción" y página 404
+
+### Fase 1: Datos y sesión
+
+- [ ] Resolver los puntos de seguridad de §1.1
+- [ ] `types/database.ts` con `supabase gen types typescript --project-id <id>`
+- [ ] Partir `database.tsx` en `api/*Service.ts`, tipados con `Database`
+- [ ] `hooks/useSesion.ts`: sesión de Supabase + perfil de `usuario` + rol (con contexto)
+- [ ] `ProtectedRoute` por rol y redirección al panel correcto
+- [ ] Revisar las políticas RLS de cada tabla
+
+### Fase 2: Autenticación
+
+- [ ] Iniciar sesión (correo y Google), registro, recuperar y restablecer contraseña
+- [ ] Creación del perfil en `usuario` en el primer ingreso (hoy está en `App.tsx`)
+- [ ] Verificación de correo
+
+### Fase 3: Panel ciudadano
+
+- [ ] Layout con navegación lateral (móvil primero)
+- [ ] Nuevo reporte: categoría (con clasificación automática), descripción, foto, ubicación en mapa
+- [ ] Mis reportes, detalle con línea de estados, respuestas y calificación
+- [ ] Notificaciones y perfil
+
+### Fase 4: Panel de entidad
+
+- [ ] Casos asignados, filtros, detalle, respuesta con adjuntos, cambio de estado
+- [ ] Mapa y estadísticas propias
+
+### Fase 5: Panel de administración
+
+- [ ] Verificación y asignación de reportes, gestión de entidades y usuarios, estadísticas
+- [ ] Solo superadmin: testimonios, imágenes, auditoría, permisos por panel (`permisos_paneles`)
+
+### Fase 6: Infraestructura
+
+- [ ] Mover `supabase/` (config, migraciones, `functions/send-email`) y renombrar la marca en las plantillas de correo
+- [ ] Keepalive (script + GitHub Action), `vercel.json` con *rewrites* para React Router
+- [ ] PWA (service worker), `sitemap.xml`, metadatos Open Graph con imagen
+
+### Fase 7: Cierre
+
+- [ ] Prueba de punta a punta con cada rol
+- [ ] Archivar el repositorio viejo

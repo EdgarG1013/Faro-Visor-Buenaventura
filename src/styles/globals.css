@@ -1,0 +1,62 @@
+/*
+ * Identidad visual de Faro Visor Buenaventura.
+ * Todos los colores salen del logo: el azul del faro y del mar (marea),
+ * la segunda ola (pacífico), el haz de luz (haz) y la franja roja de la linterna (señal).
+ */
+@theme {
+  --font-sans: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-marea: #0d3b6e;
+  --color-marea-800: #0a2f59;
+  --color-hondo: #071e38;
+  --color-pacifico: #05afc3;
+  --color-pacifico-700: #037f91;
+  --color-haz: #fdbb30;
+  --color-haz-300: #fed37a;
+  --color-senal: #e3232a;
+  --color-niebla: #eef4f7;
+  --color-linea: #d7e3ea;
+  --color-pizarra: #46596e;
+}
+
+/* Titulares anchos y pesados, como las letras del logo */
+@utility titular {
+  font-stretch: 125%;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+@utility subtitular {
+  font-stretch: 115%;
+  font-weight: 800;
+  letter-spacing: -0.005em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-white font-sans text-marea antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-haz);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
