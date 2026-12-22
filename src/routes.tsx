@@ -51,7 +51,7 @@ export const router = createBrowserRouter([
   { path: '/iniciar-sesion', lazy: pagina(() => import('./pages/IniciarSesion').then((m) => ({ Component: m.IniciarSesion }))) },
   { path: '/registrarse', lazy: pagina(() => import('./pages/Registrarse').then((m) => ({ Component: m.Registrarse }))) },
   { path: '/recuperar-contrasena', lazy: pagina(() => import('./pages/RecuperarContrasena').then((m) => ({ Component: m.RecuperarContrasena }))) },
-  { path: '/restablecer-contrasena', lazy: enConstruccion('Crear contraseña nueva') },
+  { path: '/restablecer-contrasena', lazy: pagina(() => import('./pages/RestablecerContrasena').then((m) => ({ Component: m.RestablecerContrasena }))) },
 
   // -------- público -------- //
   { path: '/mapa', lazy: enConstruccion('Mapa de reportes') },

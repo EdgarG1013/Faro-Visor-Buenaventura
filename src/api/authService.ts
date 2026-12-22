@@ -12,7 +12,10 @@ export function mensajeDeError(error: unknown): string {
   if (texto.includes('email not confirmed')) return 'Primero confirma tu correo: te enviamos un enlace cuando creaste la cuenta.'
   if (texto.includes('already registered') || texto.includes('already been registered'))
     return 'Ya existe una cuenta con este correo. Inicia sesión o recupera tu contraseña.'
+  if (texto.includes('should be different')) return 'La contraseña nueva debe ser distinta de la anterior.'
+  if (texto.includes('weak') || texto.includes('pwned')) return 'Esa contraseña es muy fácil de adivinar. Elige otra más segura.'
   if (texto.includes('password should be')) return 'La contraseña debe tener al menos 8 caracteres.'
+  if (texto.includes('session') && texto.includes('missing')) return 'El enlace ya no es válido. Pide uno nuevo desde "Recuperar contraseña".'
   if (status === 429 || texto.includes('rate limit')) return 'Hiciste varios intentos seguidos. Espera un minuto y vuelve a intentarlo.'
   if (texto.includes('fetch') || texto.includes('network')) return 'No pudimos conectar con el servidor. Revisa tu conexión a internet e inténtalo de nuevo.'
   return 'Algo salió mal al procesar tu solicitud. Inténtalo de nuevo en unos minutos.'
@@ -57,6 +60,12 @@ export async function registrarse({ nombre, apellido, correo, contrasena }: Dato
       emailRedirectTo: urlDe('/iniciar-sesion'),
     },
   })
+  if (error) throw error
+}
+
+/** Guarda la contraseña nueva (con la sesión que abre el enlace del correo de recuperación). */
+export async function crearContrasenaNueva(contrasena: string) {
+  const { error } = await cliente().auth.updateUser({ password: contrasena })
   if (error) throw error
 }
 
