@@ -105,6 +105,10 @@ Mismo layout que el ciudadano (`components/panel/`), configurado por rol (`compo
 - **Gráficas** (`components/estadisticas/Graficas.tsx`, guía de visualización): fichas de dato; barra segmentada de 28 px para el estado (ámbar, azul y verde de los grupos, validados para daltonismo, con cantidad dentro y leyenda); columnas y barras horizontales de una sola tinta (marea o `pacifico-700`), ≤ 24 px con el extremo redondeado de 4 px y el valor en la punta; un solo filtro de periodo para todas; vista en tabla en cada gráfica.
 - **Landing con sesión iniciada:** el par "Iniciar sesión / Crear cuenta" se reemplaza por un botón en píldora marea con avatar, nombre y "Entrar al panel" (`BotonSesion`); mientras se verifica la sesión se reserva su espacio.
 
+## Páginas de acceso
+
+Inicio de sesión, registro y recuperación comparten `LayoutAutenticacion`: a la izquierda (≥ lg) el panel de marca, a la derecha el formulario. El panel lleva la foto `login_background` de `configuracion_imagenes` (cambiable en Imágenes del sitio → Fondo de acceso) al 35 % en escala de grises, bajo un degradado `hondo/95 → hondo/88 → marea/80` que asegura el contraste del texto blanco; entra con un fundido de 600 ms cuando ya cargó. Sin foto, el panel es `hondo` liso.
+
 ## Ventanas emergentes
 
 `components/panel/Ventana.tsx` (`<dialog>` nativo): se reservan para consultar algo sin perder la lista de fondo (la ficha de un usuario). En el celular sube desde abajo ocupando el ancho (máx. 92 % del alto); en pantallas grandes va centrada (máx. 42 rem). Atrapa el foco, se cierra con Escape, la X o tocando fuera, y se refleja en la URL (`?usuario=…`) para que "atrás" la cierre. Las confirmaciones destructivas van dentro de la ventana, no en otra encima.

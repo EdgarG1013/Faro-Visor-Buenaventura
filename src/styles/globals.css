@@ -104,6 +104,16 @@
   pointer-events: none;
 }
 
+/* Fundido de entrada (fotos de fondo) */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* Entrada de las ventanas emergentes (en el celular suben desde abajo) */
 @keyframes ventana-entrada {
   from {
