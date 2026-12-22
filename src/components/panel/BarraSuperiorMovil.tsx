@@ -7,7 +7,7 @@ import type { ConfigPanel, DatosRutaPanel } from './tipos'
 /** Barra superior del celular, al estilo de una app de Android. */
 export function BarraSuperiorMovil({ config, datos, noLeidas }: { config: ConfigPanel; datos: DatosRutaPanel; noLeidas: number }) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-linea bg-white/95 px-2 backdrop-blur md:hidden">
+    <header className="sticky top-0 z-30 flex h-14 print:hidden items-center gap-2 border-b border-linea bg-white/95 px-2 backdrop-blur md:hidden">
       {datos.atras ? (
         <Link to={datos.atras} aria-label="Volver" className="grid size-11 place-items-center rounded-full text-marea hover:bg-niebla">
           <ArrowLeft className="size-6" aria-hidden />

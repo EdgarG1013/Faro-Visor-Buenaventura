@@ -7,7 +7,7 @@ import { contarUsuarios, listarCasos } from '@/api/adminService'
 import { porGrupo, resumen } from '@/lib/estadisticas'
 import { botonClases } from '@/components/ui/boton'
 import { TarjetaReporte } from '@/components/ciudadano/TarjetaReporte'
-import { BarraSegmentada, FichaDato, TarjetaGrafica } from '@/components/admin/Graficas'
+import { BarraSegmentada, FichaDato, TarjetaGrafica } from '@/components/estadisticas/Graficas'
 import { ErrorCarga, Esqueleto } from '@/components/panel/EstadoVacio'
 
 export function InicioAdmin() {

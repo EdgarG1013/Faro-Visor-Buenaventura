@@ -31,7 +31,7 @@ function preferenciaInicial(): boolean {
  * Estructura común de los paneles: barra lateral contraíble (md+) y, en el
  * celular, barra superior, pestañas inferiores y cajón "Más".
  */
-export function LayoutPanel({ config }: { config: ConfigPanel }) {
+export function LayoutPanel({ config, reemplazo }: { config: ConfigPanel; /** Se muestra en lugar de la página (carga, error o cuenta sin datos). */ reemplazo?: React.ReactNode }) {
   const { usuario } = useSesion()
   const [contraida, setContraida] = useState(preferenciaInicial)
   const [masAbierto, setMasAbierto] = useState(false)
@@ -92,10 +92,10 @@ export function LayoutPanel({ config }: { config: ConfigPanel }) {
             'flex-1',
             datos.pantallaCompleta
               ? 'min-w-0'
-              : cn('px-4 pt-5 sm:px-6 md:px-8 md:pt-8 md:pb-10', datos.sinPestanas ? 'pb-8' : 'pb-[calc(6rem+env(safe-area-inset-bottom))]'),
+              : cn('px-4 pt-5 sm:px-6 md:px-8 md:pt-8 md:pb-10 print:p-0', datos.sinPestanas ? 'pb-8' : 'pb-[calc(6rem+env(safe-area-inset-bottom))]'),
           )}
         >
-          <Outlet context={contexto} />
+          {reemplazo ?? <Outlet context={contexto} />}
         </main>
       </div>
       {!datos.sinPestanas && <PestanasInferiores config={config} abrirMas={() => setMasAbierto(true)} masAbierto={masAbierto} />}

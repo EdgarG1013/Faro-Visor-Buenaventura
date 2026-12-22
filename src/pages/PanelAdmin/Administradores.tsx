@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
 import { botonClases } from '@/components/ui/boton'
 import { Avatar } from '@/components/panel/Avatar'
 import { EncabezadoPagina } from '@/components/panel/EncabezadoPagina'
-import { FichaDato } from '@/components/admin/Graficas'
+import { FichaDato } from '@/components/estadisticas/Graficas'
 import { EstadoVacio, ErrorCarga, Esqueleto } from '@/components/panel/EstadoVacio'
 
 export function Administradores() {

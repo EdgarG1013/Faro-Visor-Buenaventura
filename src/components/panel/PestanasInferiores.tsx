@@ -34,7 +34,7 @@ export function PestanasInferiores({ config, abrirMas, masAbierto }: { config: C
   const columnas = items.length + (config.conMas ? 1 : 0)
 
   return (
-    <nav aria-label={config.nombre} className="fixed inset-x-0 bottom-0 z-30 border-t border-linea bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label={config.nombre} className="fixed inset-x-0 bottom-0 z-30 border-t print:hidden border-linea bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
       <ul className="grid h-16" style={{ gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` }}>
         {items.map((item) =>
           item === 'accion' ? (

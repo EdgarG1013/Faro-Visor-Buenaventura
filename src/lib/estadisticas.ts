@@ -10,10 +10,25 @@ export interface Dato {
   valor: number
   /** Rótulo corto para el eje (por defecto, la etiqueta). */
   eje?: string
+  /** Color de la parte (solo gráficas de partes de un total). */
+  color?: string
 }
 
+/**
+ * Color fijo por categoría para las tortas: sigue a la categoría, no a su
+ * posición. Solo las cuatro principales tienen color propio (paleta validada
+ * para daltonismo con separación y leyenda); el resto va en "Otras".
+ */
+export const COLOR_CATEGORIA: Record<string, string> = {
+  luminarias_dañadas: '#eda100',
+  vias_mal_estado: '#e34948',
+  basura_no_recogida: '#1baf7a',
+  alcantarillado_drenaje: '#2a78d6',
+}
+export const COLOR_OTROS = '#a3a8b0'
+
 /** Días entre la creación y el cierre de un reporte cerrado (o null). */
-function diasDeResolucion(r: Pick<Reporte, 'fecha_creacion' | 'fecha_cierre' | 'estado'>): number | null {
+export function diasDeResolucion(r: Pick<Reporte, 'fecha_creacion' | 'fecha_cierre' | 'estado'>): number | null {
   if (!r.fecha_cierre || grupoDe(r.estado) !== 'resuelto') return null
   const dias = (new Date(r.fecha_cierre).getTime() - new Date(r.fecha_creacion).getTime()) / DIA
   return dias >= 0 ? dias : null
@@ -36,7 +51,7 @@ export function porMes(reportes: Pick<Reporte, 'fecha_creacion'>[], meses = 6): 
     const fin = new Date(inicio.getFullYear(), inicio.getMonth() + 1, 1)
     const mes = mesCorto.format(inicio).replace('.', '')
     // Con más de un año, el mes lleva el año para no repetirse (y servir de clave única)
-    const etiqueta = mes.charAt(0).toUpperCase() + mes.slice(1) + (meses > 12 ? ` ${String(inicio.getFullYear()).slice(2)}` : '')
+    const etiqueta = mes.charAt(0).toUpperCase() + mes.slice(1) + (meses > 12 ? ` ${inicio.getFullYear()}` : '')
     const corto = mes.slice(0, 3)
     // En el eje: tres letras, y el año solo en el primer mes y en enero
     const conAnio = meses > 12 && (i === 0 || inicio.getMonth() === 0)
@@ -53,12 +68,36 @@ ${inicio.getFullYear()}` : ''}`,
 }
 
 export function porCategoria(reportes: Pick<Reporte, 'categoria'>[]): Dato[] {
-  const conteo = new Map<string, number>()
+  const conteo = new Map<string, Dato>()
   for (const r of reportes) {
-    const nombre = categoriaPorValor(r.categoria).nombre
-    conteo.set(nombre, (conteo.get(nombre) ?? 0) + 1)
+    const categoria = categoriaPorValor(r.categoria)
+    const dato = conteo.get(categoria.id) ?? { etiqueta: categoria.nombre, valor: 0, color: COLOR_CATEGORIA[categoria.id] }
+    dato.valor++
+    conteo.set(categoria.id, dato)
   }
-  return [...conteo].map(([etiqueta, valor]) => ({ etiqueta, valor })).sort((a, b) => b.valor - a.valor)
+  return [...conteo.values()].sort((a, b) => b.valor - a.valor)
+}
+
+/** Partes para una torta: las categorías con color propio y el resto unido en "Otras categorías". */
+export function paraTorta(datos: Dato[]): (Dato & { color: string })[] {
+  const propias = datos.filter((d) => d.color && d.valor > 0) as (Dato & { color: string })[]
+  const resto = datos.filter((d) => !d.color).reduce((s, d) => s + d.valor, 0)
+  return resto ? [...propias, { etiqueta: 'Otras categorías', valor: resto, color: COLOR_OTROS }] : propias
+}
+
+/** Casos por entidad asignada ("Sin asignar" al final). */
+export function porEntidad(casos: { id_entidad_asignada: number | null; entidad?: { nombre_entidad: string | null } | null }[]): Dato[] {
+  const conteo = new Map<string, number>()
+  let sinAsignar = 0
+  for (const c of casos) {
+    if (!c.id_entidad_asignada) sinAsignar++
+    else {
+      const nombre = c.entidad?.nombre_entidad ?? `Entidad #${c.id_entidad_asignada}`
+      conteo.set(nombre, (conteo.get(nombre) ?? 0) + 1)
+    }
+  }
+  const lista = [...conteo].map(([etiqueta, valor]) => ({ etiqueta, valor })).sort((a, b) => b.valor - a.valor)
+  return sinAsignar ? [...lista, { etiqueta: 'Sin asignar', valor: sinAsignar }] : lista
 }
 
 /** Promedio de días de resolución por categoría (solo categorías con casos resueltos). */

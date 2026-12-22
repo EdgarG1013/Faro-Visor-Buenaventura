@@ -125,13 +125,24 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // -------- panel de entidad (Fase 4) -------- //
+  // -------- panel de entidad -------- //
   {
     path: '/panel/entidad',
-    lazy: panelProtegido(['entidad'], async () => {
-      const { EnConstruccion } = await import('./pages/EnConstruccion')
-      return () => <EnConstruccion titulo="Panel de entidad" />
-    }),
+    lazy: panelProtegido(['entidad'], () => import('./components/entidad/LayoutEntidad').then((m) => m.LayoutEntidad)),
+    children: [
+      { index: true, handle: panel('Inicio'), lazy: pagina(() => import('./pages/PanelEntidad/InicioEntidad').then((m) => ({ Component: m.InicioEntidad }))) },
+      { path: 'casos', handle: panel('Casos'), lazy: pagina(() => import('./pages/PanelEntidad/CasosEntidad').then((m) => ({ Component: m.CasosEntidad }))) },
+      {
+        path: 'casos/:id',
+        handle: panel('Caso', { atras: '/panel/entidad/casos', h1Propio: true }),
+        lazy: pagina(() => import('./pages/PanelEntidad/DetalleCasoEntidad').then((m) => ({ Component: m.DetalleCasoEntidad }))),
+      },
+      { path: 'respuestas', handle: panel('Respuestas'), lazy: pagina(() => import('./pages/PanelEntidad/RespuestasEntidad').then((m) => ({ Component: m.RespuestasEntidad }))) },
+      { path: 'mapa', handle: panel('Mapa', { pantallaCompleta: true, h1Propio: true }), lazy: pagina(() => import('./pages/PanelEntidad/MapaEntidad').then((m) => ({ Component: m.MapaEntidad }))) },
+      { path: 'estadisticas', handle: panel('Estadísticas'), lazy: pagina(() => import('./pages/PanelEntidad/EstadisticasEntidad').then((m) => ({ Component: m.EstadisticasEntidad }))) },
+      { path: 'notificaciones', handle: panel('Notificaciones'), lazy: pagina(() => import('./pages/PanelCiudadano/Notificaciones').then((m) => ({ Component: m.Notificaciones }))) },
+      { path: 'perfil', handle: panel('Mi perfil'), lazy: pagina(() => import('./pages/PanelCiudadano/Perfil').then((m) => ({ Component: m.Perfil }))) },
+    ],
   },
 
   { path: '*', lazy: pagina(() => import('./pages/PaginaNoEncontrada').then((m) => ({ Component: m.PaginaNoEncontrada }))) },

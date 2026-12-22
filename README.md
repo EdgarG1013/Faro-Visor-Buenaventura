@@ -43,7 +43,7 @@ Es el cambio de marca y la reescritura de la antigua *Plataforma de Reporte y At
 - **Autenticación:** registro, inicio de sesión (también con Google) y recuperación de contraseña con Supabase Auth.
 - **Panel ciudadano:** inicio, mis reportes, nuevo reporte con mapa y evidencias, detalle con seguimiento, calificación y reapertura, mapa de la ciudad, notificaciones en tiempo real y perfil. Barra lateral contraíble en pantallas medianas y grandes, y pestañas inferiores estilo Android en el celular.
 - **Panel de administración:** inicio, gestión y detalle de casos (estado, prioridad, entidad y notas con aviso automático), mapa y estadísticas. El superadministrador suma entidades, administradores, testimonios e imágenes de la portada. En el celular, pestañas para lo principal y un cajón "Más" con todas las secciones.
-- **En migración:** panel de la entidad responsable (ver [estado de la migración](#estado-de-la-migración)).
+- **Panel de la entidad responsable:** inicio con sus casos y lo que falta por responder, gestión de casos, respuestas al ciudadano con cambio de estado y archivos, y mapa de sus casos.
 
 ## Proyectos relacionados
 
@@ -63,7 +63,7 @@ El trabajo avanza por fases; el detalle, el diagnóstico del proyecto anterior y
 | 1 | Datos y sesión: servicios por dominio, tipos de Supabase, rutas protegidas por rol | 🟡 |
 | 2 | Autenticación completa (falta la página para crear contraseña nueva) | 🟡 |
 | 3 | Panel ciudadano (pendiente de prueba con datos reales) | 🟡 |
-| 4 | Panel de entidad | ⏳ |
+| 4 | Panel de entidad (pendiente de prueba con una cuenta real) | 🟡 |
 | 5 | Panel de administración y superadministración (pendiente de prueba con cuentas reales) | 🟡 |
 | 6 | Infraestructura: Edge Functions, correos, PWA | ⏳ |
 

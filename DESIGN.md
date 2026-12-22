@@ -101,8 +101,17 @@ Mismo layout que el ciudadano (`components/panel/`), configurado por rol (`compo
 - **Navegación:** barra lateral con grupos (principal, "Superadministración" y "Cuenta"); contraída, los grupos se separan con una línea. En el celular, cuatro pestañas (Inicio, Casos, Mapa, Estadísticas) más "Más", que abre un cajón lateral (`<dialog>`, entra desde la izquierda en 200 ms, sin animación con movimiento reducido) con todas las secciones, el perfil y cerrar sesión. "Más" queda activo cuando la sección actual no tiene pestaña.
 - **Casos:** tabla densa en escritorio (≥ lg) y tarjetas en el celular; filtros en una fila sobre la lista, guardados en la URL.
 - **Formularios largos** (entidad, administrador) son páginas propias sin pestañas inferiores, no ventanas modales; las confirmaciones destructivas van dentro de la tarjeta.
-- **Gráficas** (`components/admin/Graficas.tsx`, guía de visualización): fichas de dato; barra segmentada de 28 px para el estado (ámbar, azul y verde de los grupos, validados para daltonismo, con cantidad dentro y leyenda); columnas y barras horizontales de una sola tinta (marea o `pacifico-700`), ≤ 24 px con el extremo redondeado de 4 px y el valor en la punta; un solo filtro de periodo para todas; vista en tabla en cada gráfica.
+- **Formatos y exportación** (`components/estadisticas/`): cada gráfica tiene un selector de íconos (barra de partes, barras, columnas, torta, línea) y el formato elegido se recuerda en el navegador. Por defecto van barras y la barra segmentada, que se leen con más precisión; la torta es opcional. En la torta de categorías solo las cuatro principales tienen color propio (luminarias `#eda100`, vías `#e34948`, basura `#1baf7a`, alcantarillado `#2a78d6`, validados para daltonismo con separación de 2 px y leyenda con cantidad y porcentaje); el resto se une en "Otras categorías" (`#a3a8b0`). "Exportar" ofrece resumen y lista de casos en CSV para Excel (`;`, BOM, sin datos personales) e imprimir o guardar PDF (la navegación se oculta al imprimir).
+- **Gráficas** (`components/estadisticas/Graficas.tsx`, guía de visualización): fichas de dato; barra segmentada de 28 px para el estado (ámbar, azul y verde de los grupos, validados para daltonismo, con cantidad dentro y leyenda); columnas y barras horizontales de una sola tinta (marea o `pacifico-700`), ≤ 24 px con el extremo redondeado de 4 px y el valor en la punta; un solo filtro de periodo para todas; vista en tabla en cada gráfica.
 - **Landing con sesión iniciada:** el par "Iniciar sesión / Crear cuenta" se reemplaza por un botón en píldora marea con avatar, nombre y "Entrar al panel" (`BotonSesion`); mientras se verifica la sesión se reserva su espacio.
+
+## Panel de entidad
+
+Mismo layout (`components/entidad/navegacion.ts`): Inicio, Casos, Respuestas y Mapa en la barra lateral y en las pestañas del celular; notificaciones y perfil en "Más".
+
+- **Responder es la acción principal del detalle:** el formulario va primero en la columna lateral; en el celular, un botón "Responder al ciudadano" bajo el título lleva a él. Desde "Por responder" el campo de mensaje se abre con el foco puesto (`?responder=1`).
+- **"Por responder"** se marca con texto (`Sin respuesta de tu entidad`, `El ciudadano escribió y espera respuesta`), nunca solo con color.
+- **La nota de la administración** va en un recuadro `haz-50` al inicio de los detalles.
 
 ## Motion
 

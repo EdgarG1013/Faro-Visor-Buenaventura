@@ -231,8 +231,14 @@ por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
 
 ### Fase 4: Panel de entidad
 
-- [ ] Casos asignados, filtros, detalle, respuesta con adjuntos, cambio de estado
-- [ ] Mapa y estadísticas propias
+- [x] Mismas secciones que el panel anterior (Dashboard → Inicio, Gestión de casos, Mapa, Respuestas) sobre el layout común; en el celular, esas cuatro en pestañas y notificaciones y perfil en "Más"
+- [x] Inicio: casos asignados, por responder, en atención y resueltos; estado, casos por categoría y categorías que atiende la entidad
+- [x] Gestión de casos con búsqueda (también por ciudadano) y filtros en la URL; columna de respuesta
+- [x] Respuestas: por responder (sin respuesta o el ciudadano escribió último), respondidos y todos
+- [x] Detalle con formulario de respuesta (mensaje, estado en revisión, en proceso o cerrado, archivos en `adjunto_respuesta`), nota de la administración, datos del ciudadano; avisa por notificación y correo (`entity_response`) y registra el cambio de estado en la auditoría
+- [x] Cuenta sin entidad vinculada o entidad desactivada: aviso en lugar del panel
+- [ ] Probar con una cuenta real de entidad
+- **Decisiones:** solo se muestran los casos asignados (`id_entidad_asignada`). El panel anterior también filtraba por `categorias_asignadas`, pero comparaba ids (`vias_mal_estado`) con nombres (`Vías en Mal Estado`) y nunca coincidía. Los mensajes con formato HTML de la plataforma anterior se muestran saneados (`lib/html.ts`); los nuevos son texto plano.
 
 ### Fase 5: Panel de administración
 
@@ -240,7 +246,7 @@ por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
 - [x] Inicio: usuarios, reportes de hoy, resueltos, pendientes, distribución por estado, casos por revisar y actividad reciente
 - [x] Gestión de casos: búsqueda y filtros por estado, prioridad, categoría y entidad (en la URL); tabla en escritorio y tarjetas en el celular
 - [x] Detalle del caso: estado, prioridad, entidad (sugiere las que atienden la categoría) y nota, con avisos y correos al ciudadano y a la entidad como antes, y auditoría por campo; datos del ciudadano; respuestas e historial
-- [x] Mapa (toda la ciudad) y estadísticas con periodo (6 meses, 12 meses, todo)
+- [x] Mapa (toda la ciudad) y estadísticas con periodo (6 meses, 12 meses, todo), formato elegible por gráfica (barras, columnas, torta, línea), casos por entidad y exportación (CSV para Excel o PDF). La entidad tiene la misma página con sus casos
 - [x] Solo superadmin: entidades (crear, editar, activar, eliminar; usuario asignado por correo), administradores (crear con cliente aparte para no cerrar la sesión, cambiar tipo, activar o desactivar), testimonios (publicar, ocultar, eliminar) e imágenes del hero (subir o enlazar, ordenar, quitar)
 - [x] Secciones por rol, como la plataforma anterior (`permisos_paneles` no se usa)
 - [ ] Probar con cuentas reales de administrador y superadministrador

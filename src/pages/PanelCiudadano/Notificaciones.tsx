@@ -24,7 +24,7 @@ const ICONO: Record<TipoNotificacion, typeof Bell> = {
 
 export function Notificaciones() {
   useSeo({ titulo: 'Notificaciones' })
-  const { usuario } = useSesion()
+  const { usuario, perfil } = useSesion()
   const { recargarNoLeidas } = useOutletContext<ContextoPanel>()
   const navegar = useNavigate()
   const { datos, cargando, error, recargar } = useConsulta(() => listarNotificaciones(usuario!.id), [usuario!.id])
@@ -42,7 +42,8 @@ export function Notificaciones() {
         // Marcar como leída no debe impedir abrir el reporte
       }
     }
-    if (n.id_reporte) navegar(`/panel/reportes/${n.id_reporte}${n.tipo === 'nueva_respuesta' ? '?pestana=respuestas' : ''}`)
+    const base = perfil?.rol === 'entidad' ? '/panel/entidad/casos' : '/panel/reportes'
+    if (n.id_reporte) navegar(`${base}/${n.id_reporte}${n.tipo === 'nueva_respuesta' ? '?pestana=respuestas' : ''}`)
     else void recargar()
   }
 

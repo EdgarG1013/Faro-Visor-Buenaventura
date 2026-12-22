@@ -117,6 +117,8 @@ export interface RespuestaEntidad {
   adjunto: string | null
   /** Autor de la respuesta (join con `usuario`). */
   usuario?: { nombre: string | null; apellido: string | null; rol: Rol | null } | null
+  /** Archivos adicionales de la respuesta (tabla `adjunto_respuesta`). */
+  adjunto_respuesta?: { url_archivo: string; tipo: string | null }[] | null
 }
 
 export type TipoNotificacion = 'cambio_estado' | 'nueva_respuesta' | 'asignacion' | 'mensaje_sistema'

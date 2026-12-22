@@ -17,7 +17,9 @@ const LEYENDA = CATEGORIAS.filter((c) => c.principal)
 
 interface MapaReportesProps {
   /** `ciudadano`: elige entre sus reportes y toda la ciudad; solo los propios enlazan al detalle. `admin`: toda la ciudad, todos enlazan. */
-  modo: 'ciudadano' | 'admin'
+  modo: 'ciudadano' | 'admin' | 'entidad'
+  /** Con `modo="entidad"`: solo los casos asignados a esta entidad. */
+  idEntidad?: number
 }
 
 /**
@@ -26,11 +28,12 @@ interface MapaReportesProps {
  * pantalla completa real; donde el navegador no lo permite (p. ej. iPhone),
  * se simula ocupando toda la ventana.
  */
-export function MapaReportes({ modo }: MapaReportesProps) {
+export function MapaReportes({ modo, idEntidad }: MapaReportesProps) {
   const { usuario } = useSesion()
   const esAdmin = modo === 'admin'
+  const esEntidad = modo === 'entidad'
   const { datos, cargando, error, recargar } = useConsulta(() => listarPuntosMapa(), [])
-  const [alcance, setAlcance] = useState<Alcance>(esAdmin ? 'todos' : 'mios')
+  const [alcance, setAlcance] = useState<Alcance>(modo === 'ciudadano' ? 'mios' : 'todos')
   const [filtro, setFiltro] = useState<FiltroEstado>('todos')
   const [leyendaAbierta, setLeyendaAbierta] = useState(false)
   const contenedor = useRef<HTMLDivElement>(null)
@@ -68,7 +71,7 @@ export function MapaReportes({ modo }: MapaReportesProps) {
   const puntos = useMemo<PuntoEnMapa[]>(
     () =>
       (datos ?? [])
-        .filter((p) => (alcance === 'mios' ? p.id_usuario === usuario!.id : true))
+        .filter((p) => (esEntidad ? p.id_entidad_asignada === idEntidad : alcance === 'mios' ? p.id_usuario === usuario!.id : true))
         .filter((p) => filtro === 'todos' || grupoDe(p.estado) === filtro)
         .map((p) => {
           const categoria = categoriaPorValor(p.categoria)
@@ -81,11 +84,11 @@ export function MapaReportes({ modo }: MapaReportesProps) {
             color: categoria.color,
             categoria: categoria.nombre,
             // El ciudadano solo enlaza sus reportes; la administración, todos los casos
-            enlace: esAdmin ? `/panel/admin/casos/${p.id_reporte}` : p.id_usuario === usuario!.id ? `/panel/reportes/${p.id_reporte}` : undefined,
+            enlace: esAdmin ? `/panel/admin/casos/${p.id_reporte}` : esEntidad ? `/panel/entidad/casos/${p.id_reporte}` : p.id_usuario === usuario!.id ? `/panel/reportes/${p.id_reporte}` : undefined,
           }
         })
         .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng)),
-    [datos, alcance, filtro, usuario, esAdmin],
+    [datos, alcance, filtro, usuario, esAdmin, esEntidad, idEntidad],
   )
 
   return (
@@ -108,7 +111,7 @@ export function MapaReportes({ modo }: MapaReportesProps) {
       <div className="pointer-events-none absolute inset-x-3 top-3 z-[1000] flex items-start justify-between gap-2">
         <div className="pointer-events-auto flex flex-col gap-2 rounded-2xl bg-white/95 p-2 shadow-md backdrop-blur sm:flex-row sm:items-center">
           <h1 className="sr-only">Mapa de reportes</h1>
-          {!esAdmin && (
+          {modo === 'ciudadano' && (
           <div role="group" aria-label="Qué reportes ver" className="flex rounded-full bg-niebla p-1">
             {(
               [

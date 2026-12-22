@@ -5,6 +5,7 @@ import { useSesion } from '@/hooks/useSesion'
 import { ETIQUETA_MEDIO, nombreArchivo, tipoDeMedio } from '@/lib/medios'
 import { formatearFechaHora } from '@/lib/formato'
 import { cn } from '@/lib/utils'
+import { sanearHtml, tieneHtml } from '@/lib/html'
 import { VisorMedios } from '@/components/visor/VisorMedios'
 import { Esqueleto } from '@/components/panel/EstadoVacio'
 import type { ReporteConDetalle } from '@/api/reporteService'
@@ -22,16 +23,27 @@ export function Dato({ icono: Icono, titulo, children }: { icono: typeof MapPin;
   )
 }
 
-export function ListaRespuestas({ cargando, respuestas, reporte }: { cargando: boolean; respuestas: RespuestaEntidad[]; reporte: Pick<ReporteConDetalle, 'entidad'> }) {
+export function ListaRespuestas({
+  cargando,
+  respuestas,
+  reporte,
+  vacio = ['Aún no hay respuestas de las entidades.', 'Cuando la entidad responsable escriba, lo verás aquí y te llegará un aviso.'],
+}: {
+  cargando: boolean
+  respuestas: RespuestaEntidad[]
+  reporte: Pick<ReporteConDetalle, 'entidad'>
+  /** Título y texto cuando no hay respuestas. */
+  vacio?: [string, string]
+}) {
   const { usuario } = useSesion()
-  const [adjuntoAbierto, setAdjuntoAbierto] = useState<string | null>(null)
+  const [abierto, setAbierto] = useState<{ urls: string[]; indice: number } | null>(null)
   if (cargando) return <Esqueleto className="h-28" />
   if (respuestas.length === 0) {
     return (
       <div className="flex flex-col items-center py-10 text-center text-pizarra">
         <MessageSquare className="size-10 opacity-30" aria-hidden />
-        <p className="mt-3">Aún no hay respuestas de las entidades.</p>
-        <p className="text-sm">Cuando la entidad responsable escriba, lo verás aquí y te llegará un aviso.</p>
+        <p className="mt-3">{vacio[0]}</p>
+        <p className="text-sm">{vacio[1]}</p>
       </div>
     )
   }
@@ -53,14 +65,26 @@ export function ListaRespuestas({ cargando, respuestas, reporte }: { cargando: b
                   <span className="font-bold">{autor}</span>
                   <time dateTime={resp.fecha_respuesta} className="text-sm text-pizarra">{formatearFechaHora(resp.fecha_respuesta)}</time>
                 </p>
-                <p className="mt-2 whitespace-pre-line">{resp.mensaje}</p>
-                {resp.adjunto && <AdjuntoRespuesta url={resp.adjunto} alAbrir={() => setAdjuntoAbierto(resp.adjunto)} />}
+                {tieneHtml(resp.mensaje) ? (
+                  // Mensajes con formato escritos en la plataforma anterior (saneados)
+                  <div className="mt-2 [&_a]:text-pacifico-700 [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: sanearHtml(resp.mensaje) }} />
+                ) : (
+                  <p className="mt-2 whitespace-pre-line">{resp.mensaje}</p>
+                )}
+                {(() => {
+                  const urls = [...new Set([resp.adjunto, ...(resp.adjunto_respuesta ?? []).map((a) => a.url_archivo)].filter((u): u is string => !!u))]
+                  return urls.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {urls.map((url, i) => <AdjuntoRespuesta key={url} url={url} alAbrir={() => setAbierto({ urls, indice: i })} />)}
+                    </div>
+                  )
+                })()}
               </div>
             </div>
           </li>
         )
       })}
-      <VisorMedios elementos={adjuntoAbierto ? [{ url: adjuntoAbierto }] : []} indice={adjuntoAbierto ? 0 : null} alCambiar={(i) => i === null && setAdjuntoAbierto(null)} />
+      <VisorMedios elementos={(abierto?.urls ?? []).map((url) => ({ url }))} indice={abierto?.indice ?? null} alCambiar={(i) => setAbierto(i === null ? null : (a) => a && { ...a, indice: i })} />
     </ol>
   )
 }

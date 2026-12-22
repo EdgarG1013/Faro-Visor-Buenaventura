@@ -10,7 +10,7 @@ import { CATEGORIAS } from '@/constants/reportes'
 import { cn } from '@/lib/utils'
 import { botonClases } from '@/components/ui/boton'
 import { EncabezadoPagina } from '@/components/panel/EncabezadoPagina'
-import { FichaDato } from '@/components/admin/Graficas'
+import { FichaDato } from '@/components/estadisticas/Graficas'
 import { EstadoVacio, ErrorCarga, Esqueleto } from '@/components/panel/EstadoVacio'
 
 const nombreCategoria = (id: string) => CATEGORIAS.find((c) => c.id === id)?.nombre ?? id

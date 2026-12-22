@@ -24,7 +24,7 @@ export function BarraLateral({ config, contraida, alternar, noLeidas }: BarraLat
   return (
     <aside
       className={cn(
-        'sticky top-0 hidden h-svh shrink-0 flex-col border-r border-linea bg-white transition-[width] duration-200 ease-salida motion-reduce:transition-none md:flex',
+        'sticky top-0 hidden h-svh shrink-0 flex-col print:hidden! border-r border-linea bg-white transition-[width] duration-200 ease-salida motion-reduce:transition-none md:flex',
         contraida ? 'w-[4.75rem]' : 'w-64',
       )}
     >

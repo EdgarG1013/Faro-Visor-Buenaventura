@@ -61,12 +61,12 @@ export async function obtenerReporte(idReporte: number): Promise<ReporteConDetal
 }
 
 /** Punto del mapa público: solo los datos necesarios, sin información del autor. */
-export type PuntoMapa = Pick<Reporte, 'id_reporte' | 'id_usuario' | 'titulo' | 'categoria' | 'estado' | 'ubicacion_lat' | 'ubicacion_lng' | 'fecha_creacion'>
+export type PuntoMapa = Pick<Reporte, 'id_reporte' | 'id_usuario' | 'id_entidad_asignada' | 'titulo' | 'categoria' | 'estado' | 'ubicacion_lat' | 'ubicacion_lng' | 'fecha_creacion'>
 
 export async function listarPuntosMapa(): Promise<PuntoMapa[]> {
   const { data, error } = await cliente()
     .from('reporte')
-    .select('id_reporte, id_usuario, titulo, categoria, estado, ubicacion_lat, ubicacion_lng, fecha_creacion')
+    .select('id_reporte, id_usuario, id_entidad_asignada, titulo, categoria, estado, ubicacion_lat, ubicacion_lng, fecha_creacion')
     .or(NO_ELIMINADO)
     .not('ubicacion_lat', 'is', null)
     .not('ubicacion_lng', 'is', null)
@@ -179,8 +179,11 @@ export async function eliminarReporte(idReporte: number, idUsuario: string, razo
 export async function listarRespuestas(idReporte: number): Promise<RespuestaEntidad[]> {
   const consulta = (campos: string) =>
     cliente().from('respuesta_entidad').select(campos).eq('id_reporte', idReporte).order('fecha_respuesta', { ascending: true })
-  const conAutor = await consulta('*, usuario:id_usuario_responde(nombre, apellido, rol)')
-  if (!conAutor.error) return (conAutor.data ?? []) as unknown as RespuestaEntidad[]
+  // Con autor y adjuntos adicionales; si algún join no está permitido, se intenta con menos
+  for (const campos of ['*, usuario:id_usuario_responde(nombre, apellido, rol), adjunto_respuesta(url_archivo, tipo)', '*, usuario:id_usuario_responde(nombre, apellido, rol)']) {
+    const r = await consulta(campos)
+    if (!r.error) return (r.data ?? []) as unknown as RespuestaEntidad[]
+  }
   const simple = await consulta('*')
   if (simple.error) throw simple.error
   return (simple.data ?? []) as unknown as RespuestaEntidad[]

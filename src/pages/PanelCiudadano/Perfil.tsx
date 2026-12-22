@@ -50,7 +50,10 @@ export function Perfil() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <EncabezadoPagina titulo="Mi perfil" descripcion="Tus datos de contacto ayudan a la entidad si necesita más información." />
+      <EncabezadoPagina
+        titulo="Mi perfil"
+        descripcion={perfil.rol === 'ciudadano' ? 'Tus datos de contacto ayudan a la entidad si necesita más información.' : 'Tu foto y tu nombre acompañan los cambios y respuestas que haces en los casos.'}
+      />
 
       <section className="flex flex-col items-center gap-4 rounded-xl border border-linea bg-white p-5 text-center sm:flex-row sm:items-start sm:text-left">
         <FotoPerfil />
