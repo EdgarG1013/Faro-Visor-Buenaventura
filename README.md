@@ -1,47 +1,173 @@
-# Faro Visor Buenaventura
+<div align="center">
 
-Plataforma ciudadana para reportar problemas urbanos de Buenaventura (luminarias, vías, basuras, alcantarillado…)
-y seguir su atención hasta que se resuelvan. Es la reescritura de la antigua plataforma de quejas ciudadanas
-(`../Desarrollo-Software-1`); el avance está en [`docs/PLAN-MIGRACION.md`](docs/PLAN-MIGRACION.md).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/marca/isotipo-negativo.svg">
+  <img src="docs/marca/isotipo-color.svg" width="120" alt="Isotipo de Faro Visor: un faro sobre las olas">
+</picture>
 
-## Stack
+<br>
 
-React 19 · TypeScript · Vite · Tailwind CSS v4 · React Router · Supabase · pnpm
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/marca/logotipo-negativo.svg">
+  <img src="docs/marca/logotipo-color.svg" width="300" alt="Faro Visor Buenaventura">
+</picture>
 
-## Empezar
+### Aplicación web
+
+Reportes ciudadanos de Buenaventura: del problema en tu calle a la entidad que lo resuelve
+
+<br>
+
+[![Repositorio](https://img.shields.io/badge/Repositorio-GitHub-013A6F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/EdgarG1013/Faro-Visor-Buenaventura)
+[![Plan de migración](https://img.shields.io/badge/Plan_de_migraci%C3%B3n-docs-03AEC0?style=for-the-badge&logo=readthedocs&logoColor=white)](docs/PLAN-MIGRACION.md)
+[![Sistema de diseño](https://img.shields.io/badge/Sistema_de_dise%C3%B1o-DESIGN.md-FEBC37?style=for-the-badge&logo=figma&logoColor=061B33)](DESIGN.md)
+
+![React](https://img.shields.io/badge/React-19-013A6F?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-013A6F?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-013A6F?style=flat-square&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-013A6F?style=flat-square&logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Auth_%2B_Postgres-013A6F?style=flat-square&logo=supabase&logoColor=white)
+![pnpm](https://img.shields.io/badge/pnpm-11-013A6F?style=flat-square&logo=pnpm&logoColor=white)
+
+</div>
+
+---
+
+## Descripción
+
+**Faro Visor Buenaventura** es una plataforma ciudadana para reportar problemas urbanos de Buenaventura, Valle del Cauca: luminarias dañadas, vías en mal estado, basura no recogida, alcantarillado, servicios públicos y más. Cada reporte lleva foto y ubicación, llega a la entidad responsable y avanza por estados visibles (registrado, en revisión, en proceso, cerrado, cerrado y aprobado) hasta que la ciudadanía califica la atención recibida.
+
+Es el cambio de marca y la reescritura de la antigua *Plataforma de Reporte y Atención de Quejas Ciudadanas*. Este repositorio contiene la **aplicación web**, construida con React, TypeScript y Vite sobre Supabase. Incluye:
+
+- **Sitio público:** landing con el faro iluminando el mapa real de Buenaventura, fotos de la ciudad gestionables por el superadministrador, tipos de reporte, proceso de seguimiento, testimonios y preguntas frecuentes.
+- **Autenticación:** registro, inicio de sesión (también con Google) y recuperación de contraseña con Supabase Auth.
+- **En migración:** paneles de ciudadano, entidad responsable, administrador y superadministrador (ver [estado de la migración](#estado-de-la-migración)).
+
+## Proyectos relacionados
+
+| Proyecto | Contenido |
+| :-- | :-- |
+| **[Faro-Visor-Buenaventura](https://github.com/EdgarG1013/Faro-Visor-Buenaventura)** | Aplicación web en React · *este repositorio* |
+| [Plataforma anterior](https://desarrollo-software-1.vercel.app) | Versión original que se está migrando (React 18 + Supabase) |
+| [Buenaventura Reporta](https://buenaventura-reporta.tech) | Proyecto hermano de reportes ciudadanos para Buenaventura |
+
+## Estado de la migración
+
+El trabajo avanza por fases; el detalle, el diagnóstico del proyecto anterior y el mapa archivo por archivo están en [`docs/PLAN-MIGRACION.md`](docs/PLAN-MIGRACION.md).
+
+| Fase | Alcance | Estado |
+| :-: | :-- | :-: |
+| 0 | Base del proyecto, identidad visual y landing | ✅ |
+| 1 | Datos y sesión: servicios por dominio, tipos de Supabase, rutas protegidas por rol | ⏳ |
+| 2 | Autenticación completa (falta la página para crear contraseña nueva) | 🟡 |
+| 3 | Panel ciudadano | ⏳ |
+| 4 | Panel de entidad | ⏳ |
+| 5 | Panel de administración y superadministración | ⏳ |
+| 6 | Infraestructura: Edge Functions, correos, PWA | ⏳ |
+
+## Integrantes
+
+| Integrante | Código |
+| :-- | :-: |
+| Edgar Stiven García Aragón | 2366309 |
+| Farid Sebastián España Rodríguez | 2366299 |
+| Johnny Stanley Ortiz Mondragón | 2366403 |
+
+---
+
+## Marca
+
+<div align="center">
+  <img src="docs/marca/variantes.webp" width="720" alt="Variantes del logo de Faro Visor: color, negativo, blanco y azul">
+</div>
+
+<br>
+
+El logo viene en cuatro variantes (color, negativo, blanco y azul) y tres formatos (completo, isotipo y logotipo). Los vectores originales están en `Recursos/Vector`; los que usa la aplicación, en [`src/assets/marca`](src/assets/marca).
+
+| Token | Color | Uso |
+| :-- | :-: | :-- |
+| `marea` | `#013A6F` | El faro y la primera ola: texto principal y botón primario |
+| `pacifico` | `#03AEC0` | La segunda ola: acentos sobre fondos azules |
+| `haz` | `#FEBC37` | Los haces de luz: llamados a la acción y foco sobre azul |
+| `senal` | `#EE1F1F` | La franja de la linterna: solo acentos mínimos y errores |
+| `hondo` | `#061B33` | Fondo nocturno del hero y del panel de acceso |
+| `niebla` | `#EEF4F8` | Fondo de secciones alternas |
+
+**Tipografía:** Red Hat Display para títulos y Red Hat Text para el texto. El sistema completo (escala tipográfica, componentes, movimiento y reglas de contraste WCAG 2.2 AA) está en [`DESIGN.md`](DESIGN.md), y el contexto de producto en [`PRODUCT.md`](PRODUCT.md).
+
+## Tecnologías
+
+| Tecnología | Uso |
+| :-- | :-- |
+| React 19 + TypeScript 6 | Interfaz y tipado estático |
+| Vite 8 | Servidor de desarrollo y compilación |
+| React Router 8 | Enrutamiento con carga diferida de páginas |
+| Tailwind CSS 4 | Estilos y tokens de marca |
+| Supabase JS | Autenticación, base de datos Postgres y Storage |
+| lucide-react | Íconos |
+| OpenStreetMap | Datos del mapa de calles de Buenaventura |
+
+## Ejecución local
+
+### Requisitos
+
+- Node.js 20.19 o superior (o 22.12+)
+- pnpm 10 o superior
+- Un proyecto de Supabase con el esquema de la plataforma (opcional: sin él, el sitio público funciona en modo sin conexión)
+
+### Instalación
 
 ```bash
+git clone https://github.com/EdgarG1013/Faro-Visor-Buenaventura.git
+cd Faro-Visor-Buenaventura
+
 pnpm install
-cp .env.example .env   # completa VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY
-pnpm dev               # http://localhost:3000
+cp .env.example .env
+pnpm dev
 ```
 
-| Script | Qué hace |
-|--------|----------|
-| `pnpm dev` | Servidor de desarrollo |
-| `pnpm build` | Verifica tipos y genera `dist/` |
-| `pnpm typecheck` | Solo verificación de tipos |
-| `pnpm lint` | ESLint |
-| `pnpm preview` | Sirve el build de producción |
+La aplicación queda en `http://localhost:3000`. Completa el archivo `.env` con estas variables:
 
-## Estructura
+| Variable | Uso |
+| :-- | :-- |
+| `VITE_SUPABASE_URL` | URL del proyecto de Supabase, por ejemplo `https://tu-proyecto.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | Clave anónima (pública) del proyecto; la seguridad depende de las políticas RLS |
+
+Sin estas variables, la landing usa fotos y testimonios de ejemplo (marcados como tales) y los formularios de acceso muestran un aviso de configuración.
+
+### Comandos
+
+| Comando | Descripción |
+| :-- | :-- |
+| `pnpm dev` | Inicia el servidor de desarrollo |
+| `pnpm build` | Verifica tipos y compila para producción |
+| `pnpm typecheck` | Solo verificación de tipos |
+| `pnpm lint` | Revisa el código con ESLint |
+| `pnpm preview` | Sirve la compilación de producción |
+
+### Estructura
 
 ```
 src/
-├── api/          acceso a Supabase, un servicio por dominio
-├── assets/       logo y recursos gráficos
-├── components/   ui/, comunes/, landing/ y una carpeta por panel
-├── constants/    categorías y estados de reporte
-├── hooks/
-├── lib/          utilidades
+├── api/          acceso a Supabase: cliente y un servicio por dominio
+├── assets/       marca, fotos del hero y mapa de calles
+├── components/   ui/, comunes/, landing/, autenticacion/ y una carpeta por panel
+├── constants/    categorías, estados de reporte y contenido de ejemplo
+├── hooks/        useSeo, useTestimonios, useImagenesHero…
+├── lib/          utilidades y validaciones
 ├── pages/        una página por ruta
-├── styles/       tokens de marca (globals.css)
-└── routes.tsx
+├── styles/       tokens de marca y escala tipográfica (globals.css)
+└── routes.tsx    rutas con carga diferida
 ```
 
-## Identidad visual
+## Créditos
 
-Los colores salen del logo y viven como tokens de Tailwind en `src/styles/globals.css`:
-`marea` #013A6F, `pacifico` #03AEC0, `haz` #FEBC37, `senal` #EE1F1F, `hondo` #061B33, `niebla` #EEF4F8.
-El detalle completo del sistema visual está en [`DESIGN.md`](DESIGN.md) y el contexto de producto en [`PRODUCT.md`](PRODUCT.md).
-Tipografía: Red Hat Display para títulos y Red Hat Text para el texto; los tamaños de título están centralizados en las clases `titular`, `subtitular` y `titulo-formulario`.
+- **Mapa:** calles de Buenaventura © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL.
+- **Fotos por defecto del hero** (Wikimedia Commons): faro del malecón por ShaunM ([CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/)); atardecer en la bahía por Iijjccoo ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)); Puente de los Nayeros por Diaz.darly y vista de la bahía por Ngo Toure ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). En producción se reemplazan por las imágenes que cargue el superadministrador.
+
+---
+
+<div align="center">
+<sub>Faro Visor Buenaventura © 2026 · Hecho en y para Buenaventura, Valle del Cauca</sub>
+</div>
