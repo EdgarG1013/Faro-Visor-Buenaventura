@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import { Menu, X } from 'lucide-react'
 import { Logo } from './Logo'
-import { botonClases } from '@/components/ui/boton'
+import { BotonSesion } from './BotonSesion'
 
 const ENLACES = [
   { href: '/#como-funciona', texto: 'Cómo funciona' },
@@ -37,13 +36,8 @@ export function BarraNavegacion() {
           ))}
         </ul>
 
-        <div className="ml-auto hidden items-center gap-5 sm:flex">
-          <Link to="/iniciar-sesion" className="font-semibold text-marea hover:text-pacifico-700">
-            Iniciar sesión
-          </Link>
-          <Link to="/registrarse" className={botonClases('marea', 'py-2.5')}>
-            Crear cuenta
-          </Link>
+        <div className="ml-auto hidden items-center justify-end gap-5 sm:flex">
+          <BotonSesion />
         </div>
 
         <button
@@ -73,13 +67,8 @@ export function BarraNavegacion() {
               </li>
             ))}
           </ul>
-          <div className="flex flex-col gap-3 sm:hidden">
-            <Link to="/registrarse" className={botonClases('marea')}>
-              Crear cuenta
-            </Link>
-            <Link to="/iniciar-sesion" className={botonClases('contorno')}>
-              Iniciar sesión
-            </Link>
+          <div className="sm:hidden">
+            <BotonSesion variante="menu" alNavegar={() => setAbierto(false)} />
           </div>
         </div>
       )}

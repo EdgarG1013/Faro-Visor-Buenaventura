@@ -94,6 +94,16 @@ El panel es interfaz de aplicación: familiar, sobrio y consistente; la marca ap
 - **Visor de evidencias** (`components/visor/`): `<dialog>` nativo a pantalla completa en `hondo` opaco, con fotos (zoom con doble toque o botón), videos (`playsInline`) y PDF (pdf.js, páginas dibujadas al acercarse a la vista, zoom 50-300% y "ajustar al ancho"). Flechas, teclado y deslizar para pasar de un archivo a otro (en PDF las flechas van en la barra superior). El tipo se decide por la extensión del archivo (`lib/medios.ts`). pdf.js solo se descarga al abrir un PDF.
 - **Detalle del reporte:** misma organización que la plataforma anterior, como página: encabezado con estado, prioridad y número de caso; pestañas Detalles / Respuestas / Historial (pestaña en la URL, `?pestana=`); en Detalles, filas con ícono a la izquierda y evidencia multimedia (videos reproducibles).
 
+## Panel de administración
+
+Mismo layout que el ciudadano (`components/panel/`), configurado por rol (`components/admin/navegacion.ts`).
+
+- **Navegación:** barra lateral con grupos (principal, "Superadministración" y "Cuenta"); contraída, los grupos se separan con una línea. En el celular, cuatro pestañas (Inicio, Casos, Mapa, Estadísticas) más "Más", que abre un cajón lateral (`<dialog>`, entra desde la izquierda en 200 ms, sin animación con movimiento reducido) con todas las secciones, el perfil y cerrar sesión. "Más" queda activo cuando la sección actual no tiene pestaña.
+- **Casos:** tabla densa en escritorio (≥ lg) y tarjetas en el celular; filtros en una fila sobre la lista, guardados en la URL.
+- **Formularios largos** (entidad, administrador) son páginas propias sin pestañas inferiores, no ventanas modales; las confirmaciones destructivas van dentro de la tarjeta.
+- **Gráficas** (`components/admin/Graficas.tsx`, guía de visualización): fichas de dato; barra segmentada de 28 px para el estado (ámbar, azul y verde de los grupos, validados para daltonismo, con cantidad dentro y leyenda); columnas y barras horizontales de una sola tinta (marea o `pacifico-700`), ≤ 24 px con el extremo redondeado de 4 px y el valor en la punta; un solo filtro de periodo para todas; vista en tabla en cada gráfica.
+- **Landing con sesión iniciada:** el par "Iniciar sesión / Crear cuenta" se reemplaza por un botón en píldora marea con avatar, nombre y "Entrar al panel" (`BotonSesion`); mientras se verifica la sesión se reserva su espacio.
+
 ## Motion
 
 - Un solo movimiento automático: el haz del faro barre el plano (9 s, coseno) y cada reporte brilla al pasar la luz y se apaga despacio. Se pausa fuera de pantalla y queda quieto con `prefers-reduced-motion`.

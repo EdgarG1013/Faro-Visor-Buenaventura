@@ -1,6 +1,7 @@
 import type { User } from '@supabase/supabase-js'
 import type { Usuario } from '@/types/database'
 import { cliente } from './supabase'
+import { borrarDeStorage, subirArchivo } from './adjuntoService'
 
 const DIRECCION_POR_DEFECTO = 'Buenaventura, Valle del Cauca, Colombia'
 
@@ -47,6 +48,29 @@ export type CambiosPerfil = Partial<Pick<Usuario, 'nombre' | 'apellido' | 'telef
 
 export async function actualizarPerfil(id: string, cambios: CambiosPerfil): Promise<Usuario> {
   const { data, error } = await cliente().from('usuario').update(cambios).eq('id', id).select().single()
+  if (error) throw error
+  return data as Usuario
+}
+
+/**
+ * Sube la nueva foto de perfil (ya recortada), la guarda en `foto_perfil` y
+ * borra la anterior si estaba en nuestro almacenamiento.
+ */
+export async function cambiarFotoPerfil(perfil: Pick<Usuario, 'id' | 'foto_perfil'>, foto: File): Promise<Usuario> {
+  const { url } = await subirArchivo(foto, perfil.id)
+  const actualizado = await actualizarFoto(perfil.id, url)
+  void borrarDeStorage(perfil.foto_perfil).catch(() => {})
+  return actualizado
+}
+
+export async function quitarFotoPerfil(perfil: Pick<Usuario, 'id' | 'foto_perfil'>): Promise<Usuario> {
+  const actualizado = await actualizarFoto(perfil.id, null)
+  void borrarDeStorage(perfil.foto_perfil).catch(() => {})
+  return actualizado
+}
+
+async function actualizarFoto(id: string, url: string | null): Promise<Usuario> {
+  const { data, error } = await cliente().from('usuario').update({ foto_perfil: url }).eq('id', id).select().single()
   if (error) throw error
   return data as Usuario
 }

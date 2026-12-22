@@ -8,8 +8,8 @@ import { mensajeDeError } from '@/api/authService'
 import { formatearFecha } from '@/lib/formato'
 import { botonClases } from '@/components/ui/boton'
 import { CampoTexto } from '@/components/autenticacion/Campos'
-import { Avatar } from '@/components/ciudadano/Avatar'
-import { EncabezadoPagina } from '@/components/ciudadano/EncabezadoPagina'
+import { FotoPerfil } from '@/components/panel/FotoPerfil'
+import { EncabezadoPagina } from '@/components/panel/EncabezadoPagina'
 
 export function Perfil() {
   useSeo({ titulo: 'Mi perfil' })
@@ -52,9 +52,9 @@ export function Perfil() {
     <div className="mx-auto max-w-2xl">
       <EncabezadoPagina titulo="Mi perfil" descripcion="Tus datos de contacto ayudan a la entidad si necesita más información." />
 
-      <section className="flex items-center gap-4 rounded-xl border border-linea bg-white p-5">
-        <Avatar perfil={perfil} className="size-14 text-xl" />
-        <div className="min-w-0">
+      <section className="flex flex-col items-center gap-4 rounded-xl border border-linea bg-white p-5 text-center sm:flex-row sm:items-start sm:text-left">
+        <FotoPerfil />
+        <div className="min-w-0 sm:ml-auto sm:text-right">
           <p className="truncate text-lg font-bold">{nombreVisible(perfil)}</p>
           <p className="truncate text-pizarra">{perfil.correo}</p>
           {perfil.fecha_registro && <p className="text-sm text-pizarra">En Faro Visor desde {formatearFecha(perfil.fecha_registro)}</p>}

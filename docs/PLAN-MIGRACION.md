@@ -236,9 +236,15 @@ por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
 
 ### Fase 5: Panel de administración
 
-- [ ] Verificación y asignación de reportes, gestión de entidades y usuarios, estadísticas
-- [ ] Solo superadmin: testimonios, imágenes, auditoría, permisos por panel (`permisos_paneles`)
-- [ ] Gestión de imágenes del hero (`configuracion_imagenes`, tipo `landing_hero`): subir a Storage, ordenar, activar o desactivar. La landing ya las lee (`useImagenesHero`); mientras no existan muestra las fotos libres por defecto
+- [x] Layout compartido con el ciudadano (`components/panel/LayoutPanel`): barra lateral contraíble con grupos; en el celular, pestañas Inicio, Casos, Mapa y Estadísticas, más el cajón "Más" con todas las secciones
+- [x] Inicio: usuarios, reportes de hoy, resueltos, pendientes, distribución por estado, casos por revisar y actividad reciente
+- [x] Gestión de casos: búsqueda y filtros por estado, prioridad, categoría y entidad (en la URL); tabla en escritorio y tarjetas en el celular
+- [x] Detalle del caso: estado, prioridad, entidad (sugiere las que atienden la categoría) y nota, con avisos y correos al ciudadano y a la entidad como antes, y auditoría por campo; datos del ciudadano; respuestas e historial
+- [x] Mapa (toda la ciudad) y estadísticas con periodo (6 meses, 12 meses, todo)
+- [x] Solo superadmin: entidades (crear, editar, activar, eliminar; usuario asignado por correo), administradores (crear con cliente aparte para no cerrar la sesión, cambiar tipo, activar o desactivar), testimonios (publicar, ocultar, eliminar) e imágenes del hero (subir o enlazar, ordenar, quitar)
+- [x] Secciones por rol, como la plataforma anterior (`permisos_paneles` no se usa)
+- [ ] Probar con cuentas reales de administrador y superadministrador
+- **Decisiones:** el "Verificador" de la plataforma anterior (diagnóstico de la base) no se migró; los administradores no se borran (solo se desactivan) porque borrar la fila de `usuario` dejaba la cuenta de acceso huérfana.
 
 ### Fase 6: Infraestructura
 

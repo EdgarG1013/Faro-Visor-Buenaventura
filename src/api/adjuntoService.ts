@@ -55,9 +55,14 @@ export async function listarAdjuntos(idReporte: number): Promise<Adjunto[]> {
 export async function eliminarAdjunto(adjunto: Adjunto) {
   const { error } = await cliente().from('adjunto').delete().eq('id_adjunto', adjunto.id_adjunto)
   if (error) throw error
+  await borrarDeStorage(adjunto.url_archivo)
+}
+
+/** Borra el archivo si está en nuestro bucket; URLs externas (p. ej. Google) se ignoran. */
+export async function borrarDeStorage(url: string | null) {
+  if (!url) return
   const marcador = `/object/public/${BUCKET}/`
-  const indice = adjunto.url_archivo.indexOf(marcador)
-  if (indice >= 0) {
-    await cliente().storage.from(BUCKET).remove([decodeURIComponent(adjunto.url_archivo.slice(indice + marcador.length))])
-  }
+  const indice = url.indexOf(marcador)
+  if (indice < 0) return
+  await cliente().storage.from(BUCKET).remove([decodeURIComponent(url.slice(indice + marcador.length).split('?')[0])])
 }

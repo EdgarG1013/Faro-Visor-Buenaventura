@@ -41,8 +41,12 @@ export async function marcarTodasLeidas(idUsuario: string) {
 
 /** Escucha notificaciones nuevas en tiempo real; devuelve la función para dejar de escuchar. */
 export function escucharNotificaciones(idUsuario: string, alLlegar: () => void) {
+  // Nombre único por suscripción: si el componente se vuelve a montar antes de
+  // que Supabase cierre el canal anterior, reutilizar el nombre devolvería ese
+  // canal ya suscrito y `.on()` fallaría.
+  const sufijo = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2)
   const canal = cliente()
-    .channel(`notificaciones-${idUsuario}`)
+    .channel(`notificaciones-${idUsuario}-${sufijo}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'notificaciones', filter: `id_usuario=eq.${idUsuario}` }, alLlegar)
     .subscribe()
   return () => {

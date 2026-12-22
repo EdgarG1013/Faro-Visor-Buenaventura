@@ -11,10 +11,10 @@ import type { Adjunto } from '@/types/database'
 import { puedeEditar } from '@/constants/estados'
 import { numeroCaso } from '@/lib/formato'
 import { botonClases } from '@/components/ui/boton'
-import { EncabezadoPagina } from '@/components/ciudadano/EncabezadoPagina'
+import { EncabezadoPagina } from '@/components/panel/EncabezadoPagina'
 import { FormularioReporte } from '@/components/ciudadano/FormularioReporte'
 import { GaleriaEvidencias } from '@/components/ciudadano/GaleriaEvidencias'
-import { ErrorCarga, Esqueleto } from '@/components/ciudadano/EstadoVacio'
+import { ErrorCarga, Esqueleto } from '@/components/panel/EstadoVacio'
 
 export function EditarReporte() {
   const { id } = useParams()

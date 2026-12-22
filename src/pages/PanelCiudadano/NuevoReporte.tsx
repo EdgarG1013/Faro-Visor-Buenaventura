@@ -6,7 +6,7 @@ import { useSeo } from '@/hooks/useSeo'
 import { crearReporte, type DatosReporte } from '@/api/reporteService'
 import { mensajeDeError } from '@/api/authService'
 import { numeroCaso } from '@/lib/formato'
-import { EncabezadoPagina } from '@/components/ciudadano/EncabezadoPagina'
+import { EncabezadoPagina } from '@/components/panel/EncabezadoPagina'
 import { FormularioReporte } from '@/components/ciudadano/FormularioReporte'
 
 export function NuevoReporte() {

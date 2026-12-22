@@ -24,12 +24,47 @@ export interface Usuario {
   fecha_registro: string | null
   fecha_ultimo_acceso: string | null
   verificado_email: boolean | null
+  /** Solo administradores: 'super' o 'normal' (la plataforma decide por `rol`). */
+  tipo_admin?: 'super' | 'normal' | null
+  permisos_paneles?: string[] | null
 }
 
 export interface Entidad {
   id_entidad: number
   nombre_entidad: string | null
   tipo_entidad: string
+  correo_contacto: string | null
+  telefono_contacto: string | null
+  direccion_oficina: string | null
+  estado: 'activo' | 'inactivo' | null
+  /** Usuario (uuid) que gestiona la entidad. */
+  id_usuario: string | null
+  /** Ids de categoría (`CATEGORIAS[].id`) que recibe la entidad. */
+  categorias_asignadas: string[] | null
+}
+
+export interface Testimonio {
+  id: string
+  nombre_ciudadano: string
+  cargo_ocupacion: string | null
+  foto_url: string | null
+  contenido_testimonio: string
+  puntuacion: number | null
+  caso_id: string | null
+  fecha_creacion: string
+  activo: boolean
+  orden: number | null
+}
+
+export type TipoImagenConfig = 'login_background' | 'landing_hero' | 'landing_services' | 'landing_reports' | 'landing_community'
+
+export interface ImagenConfig {
+  id: string
+  tipo: TipoImagenConfig
+  url_imagen: string
+  orden: number | null
+  activo: boolean
+  fecha_creacion: string
 }
 
 export interface Calificacion {

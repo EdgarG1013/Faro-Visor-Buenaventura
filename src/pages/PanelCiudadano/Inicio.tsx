@@ -10,7 +10,7 @@ import { haceCuanto } from '@/lib/formato'
 import { botonClases } from '@/components/ui/boton'
 import { Faro } from '@/components/comunes/Faro'
 import { TarjetaReporte } from '@/components/ciudadano/TarjetaReporte'
-import { ErrorCarga, Esqueleto } from '@/components/ciudadano/EstadoVacio'
+import { ErrorCarga, Esqueleto } from '@/components/panel/EstadoVacio'
 
 const PASOS = ['Toma una foto del problema', 'Marca el punto en el mapa', 'Sigue el avance hasta que se resuelva']
 

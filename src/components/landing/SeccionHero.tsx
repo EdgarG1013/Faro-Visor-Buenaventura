@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
 import { botonClases } from '@/components/ui/boton'
 import { MapaFaro } from './MapaFaro'
+import { useDestinoReportar } from '@/hooks/useDestinoReportar'
 import { FondoHero } from './FondoHero'
 
 export function SeccionHero() {
+  const destinoReportar = useDestinoReportar()
   return (
     <section className="relative isolate overflow-hidden bg-hondo text-white">
       <FondoHero />
@@ -16,7 +18,7 @@ export function SeccionHero() {
             entidad responsable y sigue cada paso, con todo el historial a la vista.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link to="/registrarse" className={botonClases('haz', 'px-7 py-3.5')}>
+            <Link to={destinoReportar} className={botonClases('haz', 'px-7 py-3.5')}>
               Comenzar a reportar
             </Link>
             <Link to="/mapa" className={botonClases('contorno-claro', 'px-7 py-3.5')}>

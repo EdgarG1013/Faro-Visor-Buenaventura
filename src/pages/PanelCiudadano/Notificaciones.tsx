@@ -11,9 +11,9 @@ import type { Notificacion, TipoNotificacion } from '@/types/database'
 import { haceCuanto } from '@/lib/formato'
 import { cn } from '@/lib/utils'
 import { botonClases } from '@/components/ui/boton'
-import type { ContextoPanel } from '@/components/ciudadano/LayoutCiudadano'
-import { EncabezadoPagina } from '@/components/ciudadano/EncabezadoPagina'
-import { EstadoVacio, ErrorCarga, Esqueleto } from '@/components/ciudadano/EstadoVacio'
+import type { ContextoPanel } from '@/components/panel/LayoutPanel'
+import { EncabezadoPagina } from '@/components/panel/EncabezadoPagina'
+import { EstadoVacio, ErrorCarga, Esqueleto } from '@/components/panel/EstadoVacio'
 
 const ICONO: Record<TipoNotificacion, typeof Bell> = {
   cambio_estado: RefreshCw,

@@ -9,9 +9,9 @@ import { GRUPOS, ORDEN_GRUPOS, grupoDe, type GrupoEstado } from '@/constants/est
 import { numeroCaso } from '@/lib/formato'
 import { botonClases } from '@/components/ui/boton'
 import { cn } from '@/lib/utils'
-import { EncabezadoPagina } from '@/components/ciudadano/EncabezadoPagina'
+import { EncabezadoPagina } from '@/components/panel/EncabezadoPagina'
 import { TarjetaReporte } from '@/components/ciudadano/TarjetaReporte'
-import { EstadoVacio, ErrorCarga, Esqueleto } from '@/components/ciudadano/EstadoVacio'
+import { EstadoVacio, ErrorCarga, Esqueleto } from '@/components/panel/EstadoVacio'
 
 /** Mismos filtros de la plataforma anterior: Todos, Pendientes, En progreso y Resueltos. */
 type Filtro = 'todos' | GrupoEstado

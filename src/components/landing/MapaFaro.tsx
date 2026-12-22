@@ -82,10 +82,13 @@ function elegirPuntos(): Punto[] {
   }
   const estados: Estado[] = ['registrado', 'registrado', 'proceso', 'proceso', 'resuelto']
   const problemas = barajar(PROBLEMAS)
-  // Las etiquetas van en puntos repartidos de izquierda a derecha, para que no se tapen
-  const ordenados = [...elegidos].sort((a, b) => a[0] - b[0])
-  const salto = Math.max(1, Math.floor(ordenados.length / CANTIDAD_ETIQUETAS))
-  const conEtiqueta = new Set(ordenados.filter((_, i) => i % salto === 0).slice(0, CANTIDAD_ETIQUETAS))
+  // Las etiquetas (≈ 120 × 34 unidades del plano) van en puntos lejanos entre sí para que no se tapen
+  const conEtiqueta = new Set<(typeof elegidos)[number]>()
+  for (const punto of [...elegidos].sort((a, b) => a[0] - b[0])) {
+    const libre = [...conEtiqueta].every(([x, y]) => Math.abs(punto[0] - x) > 130 || Math.abs(punto[1] - y) > 40)
+    if (libre) conEtiqueta.add(punto)
+    if (conEtiqueta.size === CANTIDAD_ETIQUETAS) break
+  }
   let p = 0
   return elegidos.map((punto) => ({
     x: punto[0],

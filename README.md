@@ -42,7 +42,8 @@ Es el cambio de marca y la reescritura de la antigua *Plataforma de Reporte y At
 - **Sitio público:** landing con el faro iluminando el mapa real de Buenaventura, fotos de la ciudad gestionables por el superadministrador, tipos de reporte, proceso de seguimiento, testimonios y preguntas frecuentes.
 - **Autenticación:** registro, inicio de sesión (también con Google) y recuperación de contraseña con Supabase Auth.
 - **Panel ciudadano:** inicio, mis reportes, nuevo reporte con mapa y evidencias, detalle con seguimiento, calificación y reapertura, mapa de la ciudad, notificaciones en tiempo real y perfil. Barra lateral contraíble en pantallas medianas y grandes, y pestañas inferiores estilo Android en el celular.
-- **En migración:** paneles de entidad responsable, administrador y superadministrador (ver [estado de la migración](#estado-de-la-migración)).
+- **Panel de administración:** inicio, gestión y detalle de casos (estado, prioridad, entidad y notas con aviso automático), mapa y estadísticas. El superadministrador suma entidades, administradores, testimonios e imágenes de la portada. En el celular, pestañas para lo principal y un cajón "Más" con todas las secciones.
+- **En migración:** panel de la entidad responsable (ver [estado de la migración](#estado-de-la-migración)).
 
 ## Proyectos relacionados
 
@@ -63,7 +64,7 @@ El trabajo avanza por fases; el detalle, el diagnóstico del proyecto anterior y
 | 2 | Autenticación completa (falta la página para crear contraseña nueva) | 🟡 |
 | 3 | Panel ciudadano (pendiente de prueba con datos reales) | 🟡 |
 | 4 | Panel de entidad | ⏳ |
-| 5 | Panel de administración y superadministración | ⏳ |
+| 5 | Panel de administración y superadministración (pendiente de prueba con cuentas reales) | 🟡 |
 | 6 | Infraestructura: Edge Functions, correos, PWA | ⏳ |
 
 ## Integrantes

@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 import { Landing } from './pages/Landing'
-import type { DatosRutaPanel } from './components/ciudadano/navegacion'
+import type { DatosRutaPanel } from './components/panel/tipos'
 
 /** Carga una página en su propio archivo JS, solo cuando se visita. */
 const pagina = (cargar: () => Promise<{ Component: React.ComponentType }>) => async () => cargar()
@@ -20,6 +20,19 @@ const panelProtegido = (roles: Parameters<typeof import('./components/RutaProteg
         <RutaProtegida roles={roles}>
           <Layout />
         </RutaProtegida>
+      ),
+    }
+  })
+
+/** Página reservada al superadministrador. */
+const soloSuper = (cargar: () => Promise<React.ComponentType>) =>
+  pagina(async () => {
+    const [{ SoloSuperadmin }, Pagina] = await Promise.all([import('./components/admin/SoloSuperadmin'), cargar()])
+    return {
+      Component: () => (
+        <SoloSuperadmin>
+          <Pagina />
+        </SoloSuperadmin>
       ),
     }
   })
@@ -74,19 +87,50 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // -------- paneles pendientes de migrar (Fases 4 y 5) -------- //
+  // -------- panel de administración y superadministración -------- //
+  {
+    path: '/panel/admin',
+    lazy: panelProtegido(['admin', 'admin_super'], () => import('./components/admin/LayoutAdmin').then((m) => m.LayoutAdmin)),
+    children: [
+      { index: true, handle: panel('Inicio'), lazy: pagina(() => import('./pages/PanelAdmin/InicioAdmin').then((m) => ({ Component: m.InicioAdmin }))) },
+      { path: 'casos', handle: panel('Casos'), lazy: pagina(() => import('./pages/PanelAdmin/CasosAdmin').then((m) => ({ Component: m.CasosAdmin }))) },
+      {
+        path: 'casos/:id',
+        handle: panel('Caso', { atras: '/panel/admin/casos', h1Propio: true }),
+        lazy: pagina(() => import('./pages/PanelAdmin/DetalleCasoAdmin').then((m) => ({ Component: m.DetalleCasoAdmin }))),
+      },
+      { path: 'mapa', handle: panel('Mapa', { pantallaCompleta: true, h1Propio: true }), lazy: pagina(() => import('./pages/PanelAdmin/MapaAdmin').then((m) => ({ Component: m.MapaAdmin }))) },
+      { path: 'estadisticas', handle: panel('Estadísticas'), lazy: pagina(() => import('./pages/PanelAdmin/Estadisticas').then((m) => ({ Component: m.Estadisticas }))) },
+      { path: 'perfil', handle: panel('Mi perfil'), lazy: pagina(() => import('./pages/PanelCiudadano/Perfil').then((m) => ({ Component: m.Perfil }))) },
+      // Solo superadministración
+      { path: 'entidades', handle: panel('Entidades'), lazy: soloSuper(() => import('./pages/PanelAdmin/Entidades').then((m) => m.Entidades)) },
+      {
+        path: 'entidades/nueva',
+        handle: panel('Nueva entidad', { atras: '/panel/admin/entidades', sinPestanas: true }),
+        lazy: soloSuper(() => import('./pages/PanelAdmin/FormularioEntidad').then((m) => m.FormularioEntidad)),
+      },
+      {
+        path: 'entidades/:id',
+        handle: panel('Editar entidad', { atras: '/panel/admin/entidades', sinPestanas: true }),
+        lazy: soloSuper(() => import('./pages/PanelAdmin/FormularioEntidad').then((m) => m.FormularioEntidad)),
+      },
+      { path: 'administradores', handle: panel('Administradores'), lazy: soloSuper(() => import('./pages/PanelAdmin/Administradores').then((m) => m.Administradores)) },
+      {
+        path: 'administradores/nuevo',
+        handle: panel('Nuevo administrador', { atras: '/panel/admin/administradores', sinPestanas: true }),
+        lazy: soloSuper(() => import('./pages/PanelAdmin/NuevoAdministrador').then((m) => m.NuevoAdministrador)),
+      },
+      { path: 'testimonios', handle: panel('Testimonios'), lazy: soloSuper(() => import('./pages/PanelAdmin/Testimonios').then((m) => m.Testimonios)) },
+      { path: 'imagenes', handle: panel('Imágenes del sitio'), lazy: soloSuper(() => import('./pages/PanelAdmin/Imagenes').then((m) => m.Imagenes)) },
+    ],
+  },
+
+  // -------- panel de entidad (Fase 4) -------- //
   {
     path: '/panel/entidad',
     lazy: panelProtegido(['entidad'], async () => {
       const { EnConstruccion } = await import('./pages/EnConstruccion')
       return () => <EnConstruccion titulo="Panel de entidad" />
-    }),
-  },
-  {
-    path: '/panel/admin',
-    lazy: panelProtegido(['admin', 'admin_super'], async () => {
-      const { EnConstruccion } = await import('./pages/EnConstruccion')
-      return () => <EnConstruccion titulo="Panel de administración" />
     }),
   },
 

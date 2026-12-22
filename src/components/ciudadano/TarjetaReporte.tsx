@@ -6,12 +6,12 @@ import { haceCuanto, numeroCaso } from '@/lib/formato'
 import { InsigniaEstado, InsigniaPrioridad } from '@/components/ui/InsigniaEstado'
 
 /** Fila de un reporte en las listas; lleva a su detalle. */
-export function TarjetaReporte({ reporte, aviso }: { reporte: Reporte; aviso?: string }) {
+export function TarjetaReporte({ reporte, aviso, ruta }: { reporte: Reporte; aviso?: string; /** Destino al tocarla (por defecto, el detalle del ciudadano). */ ruta?: string }) {
   const categoria = categoriaPorValor(reporte.categoria)
   const Icono = categoria.icono
   return (
     <Link
-      to={`/panel/reportes/${reporte.id_reporte}`}
+      to={ruta ?? `/panel/reportes/${reporte.id_reporte}`}
       className="group flex items-center gap-4 rounded-xl border border-linea bg-white p-4 transition-colors hover:border-marea/40 sm:p-5"
     >
       <span className="hidden size-11 shrink-0 place-items-center rounded-xl bg-niebla text-marea sm:grid">
