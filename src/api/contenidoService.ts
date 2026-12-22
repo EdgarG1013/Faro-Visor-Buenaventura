@@ -10,7 +10,7 @@ export interface Testimonio {
 }
 
 /** Testimonios aprobados (`activo = true`) en el orden definido por la administración. */
-export async function listarTestimonios(limite = 5): Promise<Testimonio[]> {
+export async function listarTestimonios(limite = 30): Promise<Testimonio[]> {
   const { data, error } = await cliente()
     .from('testimonios')
     .select('id, nombre_ciudadano, cargo_ocupacion, contenido_testimonio, puntuacion')
