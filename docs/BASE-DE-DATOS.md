@@ -12,7 +12,7 @@ Revisión hecha solo con lecturas, usando la clave pública (la misma que usa la
 | :-- | :-- |
 | Sin iniciar sesión se pueden leer las 29 cuentas de `usuario` (correo, teléfono, dirección), los 77 reportes, las 314 notificaciones y los 523 registros de `auditoria_reporte` | Alta |
 | Nada en el esquema protege la columna `usuario.rol`: si la política de edición es tan abierta como la de lectura (el diagnóstico lo muestra), cualquier sesión podría hacerse superadministrador | Alta |
-| La Edge Function `send-email` no comprueba quién la llama y acepta cualquier origen: con la clave pública se pueden enviar correos con el remitente de la plataforma a cualquier dirección | Alta (se corrige en la función, Fase 6) |
+| La Edge Function `send-email` no comprueba quién la llama y acepta cualquier origen: con la clave pública se pueden enviar correos con el remitente de la plataforma a cualquier dirección | Alta (corregida en la nueva `send-email`, ver "Correos"; falta desplegarla) |
 | La plataforma anterior sigue publicada (desarrollo-software-1.vercel.app) contra la misma base, con la contraseña del superadministrador en texto plano en su código | Alta |
 | Las migraciones del repositorio anterior corresponden a una plantilla inicial (`profiles`, `reports`, `user_roles`…) que ya no existe: no había registro de las políticas reales | Media |
 
@@ -93,7 +93,30 @@ Para activarla:
 
 Mientras la función no esté desplegada, la respuesta y el PDF se guardan igual y el correo sale con `send-email`, con el enlace al PDF en vez del adjunto.
 
+## Correos
+
+Todos los correos comparten el diseño de Faro Visor (`supabase/functions/_compartido/correo.ts`): encabezado azul noche con el logo, línea amarilla, título en Red Hat Display, botón azul y pie con el lema. El logo es un PNG público de la app (`public/correo/logo-faro-visor.png`), porque los clientes de correo no muestran SVG.
+
+| Correo | Dónde se envía |
+| :-- | :-- |
+| Confirmar la cuenta y restablecer la contraseña | Supabase Auth (plantillas en `supabase/correos/`) |
+| Reporte recibido, respuesta de la entidad, cambio de estado, entidad asignada y nota de la administración | Edge Function `send-email` |
+| Oficio de respuesta con el PDF adjunto | Edge Function `enviar-oficio` |
+
+La nueva `send-email` reemplaza a la de la plataforma anterior con el mismo formato de llamada, pero exige sesión, comprueba en la base que el destinatario sea el dueño del caso y que quien envía tenga permiso (el ciudadano sobre su reporte, la entidad asignada, la administración) y toma los datos del reporte de la base. Así se cierra el hueco por el que cualquiera podía enviar correos con el remitente de la plataforma.
+
+Para activarlos:
+
+1. Despliega la app (el logo queda en `https://<dominio>/correo/logo-faro-visor.png`).
+2. En Supabase → Authentication → URL Configuration, el **Site URL** debe ser el dominio de la app (las plantillas usan `{{ .SiteURL }}` para el logo y los enlaces).
+3. En Authentication → Email Templates:
+   - **Confirm signup**: asunto *Confirma tu correo en Faro Visor*; pega `supabase/correos/confirmar-cuenta.html`.
+   - **Reset password**: asunto *Crea una contraseña nueva para Faro Visor*; pega `supabase/correos/restablecer-contrasena.html`.
+4. `supabase secrets set URL_APLICACION=https://<dominio>` y despliega las funciones: `supabase functions deploy send-email` y `supabase functions deploy enviar-oficio`.
+
+Para cambiar los textos de las plantillas de Supabase, edita `supabase/functions/_compartido/plantillas.ts` y vuelve a generarlas con `node --experimental-strip-types supabase/correos/generar.ts`.
+
 ## Pendiente
 
-- **Edge Function `send-email`:** exigir sesión (verificar el JWT) y permitir solo los tipos de correo y destinatarios que corresponden a la acción (Fase 6).
+- **Página para crear la contraseña nueva** (`/restablecer-contrasena`): el correo de restablecer ya lleva ahí, pero la página sigue en construcción.
 - **Plataforma anterior:** retirarla del aire y cambiar la contraseña del superadministrador que tenía en el código.
