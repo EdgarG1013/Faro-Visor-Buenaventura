@@ -32,7 +32,7 @@ export function MapaReportes({ modo, idEntidad }: MapaReportesProps) {
   const { usuario } = useSesion()
   const esAdmin = modo === 'admin'
   const esEntidad = modo === 'entidad'
-  const { datos, cargando, error, recargar } = useConsulta(() => listarPuntosMapa(), [])
+  const { datos, cargando, error, recargar } = useConsulta(() => listarPuntosMapa(usuario?.id), [usuario?.id])
   const [alcance, setAlcance] = useState<Alcance>(modo === 'ciudadano' ? 'mios' : 'todos')
   const [filtro, setFiltro] = useState<FiltroEstado>('todos')
   const [leyendaAbierta, setLeyendaAbierta] = useState(false)

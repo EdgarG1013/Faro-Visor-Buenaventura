@@ -122,6 +122,8 @@ export const router = createBrowserRouter([
       },
       { path: 'testimonios', handle: panel('Testimonios'), lazy: soloSuper(() => import('./pages/PanelAdmin/Testimonios').then((m) => m.Testimonios)) },
       { path: 'imagenes', handle: panel('Imágenes del sitio'), lazy: soloSuper(() => import('./pages/PanelAdmin/Imagenes').then((m) => m.Imagenes)) },
+      { path: 'usuarios', handle: panel('Usuarios'), lazy: soloSuper(() => import('./pages/PanelAdmin/Usuarios').then((m) => m.Usuarios)) },
+      { path: 'auditoria', handle: panel('Auditoría'), lazy: soloSuper(() => import('./pages/PanelAdmin/Auditoria').then((m) => m.Auditoria)) },
     ],
   },
 

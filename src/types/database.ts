@@ -24,9 +24,6 @@ export interface Usuario {
   fecha_registro: string | null
   fecha_ultimo_acceso: string | null
   verificado_email: boolean | null
-  /** Solo administradores: 'super' o 'normal' (la plataforma decide por `rol`). */
-  tipo_admin?: 'super' | 'normal' | null
-  permisos_paneles?: string[] | null
 }
 
 export interface Entidad {
@@ -152,6 +149,8 @@ export interface RegistroAuditoria {
   valores_anteriores?: Record<string, unknown> | null
   valores_nuevos?: Record<string, unknown> | null
   razon: string | null
+  /** IP de quien hizo el cambio (la completa la base desde la migración de auditoría). */
+  ip_usuario?: string | null
   fecha_accion: string
   /** Quién hizo la acción (join con `usuario`); sin él se muestra "Sistema". */
   usuario?: { nombre: string | null; apellido: string | null } | null

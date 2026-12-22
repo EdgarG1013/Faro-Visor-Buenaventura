@@ -248,7 +248,9 @@ por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
 - [x] Detalle del caso: estado, prioridad, entidad (sugiere las que atienden la categoría) y nota, con avisos y correos al ciudadano y a la entidad como antes, y auditoría por campo; datos del ciudadano; respuestas e historial
 - [x] Mapa (toda la ciudad) y estadísticas con periodo (6 meses, 12 meses, todo), formato elegible por gráfica (barras, columnas, torta, línea), casos por entidad y exportación (CSV para Excel o PDF). La entidad tiene la misma página con sus casos
 - [x] Solo superadmin: entidades (crear, editar, activar, eliminar; usuario asignado por correo), administradores (crear con cliente aparte para no cerrar la sesión, cambiar tipo, activar o desactivar), testimonios (publicar, ocultar, eliminar) e imágenes del hero (subir o enlazar, ordenar, quitar)
-- [x] Secciones por rol, como la plataforma anterior (`permisos_paneles` no se usa)
+- [x] Secciones por rol, como la plataforma anterior (`permisos_paneles` y `tipo_admin` se eliminan en la migración)
+- [x] Solo superadmin: Usuarios (lista con filtros y ficha emergente: datos, reportes, calificaciones, respuestas, cambios y últimos accesos; activar o desactivar la cuenta) y Auditoría (cambios de reportes, usuarios, entidades, testimonios e imágenes, con autor e IP; inicios y cierres de sesión con IP y dispositivo)
+- [ ] Aplicar las migraciones de `supabase/migrations` (limpieza, auditoría y RLS reales) junto con el redespliegue: ver `docs/BASE-DE-DATOS.md`
 - [ ] Probar con cuentas reales de administrador y superadministrador
 - **Decisiones:** el "Verificador" de la plataforma anterior (diagnóstico de la base) no se migró; los administradores no se borran (solo se desactivan) porque borrar la fila de `usuario` dejaba la cuenta de acceso huérfana.
 

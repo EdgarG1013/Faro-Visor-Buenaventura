@@ -1,39 +1,9 @@
 import { AlertTriangle, CheckCircle2, FilePlus2, History, Pencil, RefreshCw, Trash2, UserRound } from 'lucide-react'
 import type { CamposModificados, RegistroAuditoria } from '@/types/database'
 import { useSesion } from '@/hooks/useSesion'
-import { prepararHistorial, type EventoHistorial } from '@/lib/historial'
-import { ESTILO_ESTADO } from '@/constants/estados'
+import { mostrarValor, nombreCampo, prepararHistorial, type EventoHistorial, type NombresEntidad } from '@/lib/historial'
 import { formatearFechaHora } from '@/lib/formato'
 import { cn } from '@/lib/utils'
-
-const NOMBRE_CAMPO: Record<string, string> = {
-  titulo: 'Título',
-  descripcion: 'Descripción',
-  categoria: 'Categoría',
-  direccion: 'Dirección',
-  ubicacion_lat: 'Latitud',
-  ubicacion_lng: 'Longitud',
-  estado: 'Estado',
-  prioridad: 'Prioridad',
-  id_entidad_asignada: 'Entidad asignada',
-  fecha_cierre: 'Fecha de cierre',
-  observaciones_cierre: 'Observaciones de cierre',
-  nota_admin: 'Nota del administrador',
-  foto_evidencia: 'Evidencia',
-  evidencias: 'Evidencias',
-}
-
-/** Nombres de entidades conocidas, para no mostrar solo su número. */
-type NombresEntidad = Record<number, string>
-
-function mostrarValor(campo: string, valor: unknown, entidades: NombresEntidad = {}): string {
-  if (valor === null || valor === undefined || valor === '') return '(vacío)'
-  if (campo === 'id_entidad_asignada' && typeof valor === 'number') return entidades[valor] ?? `Entidad #${valor}`
-  if (campo === 'estado' && typeof valor === 'string') return ESTILO_ESTADO[valor as keyof typeof ESTILO_ESTADO]?.etiqueta ?? valor
-  if ((campo === 'ubicacion_lat' || campo === 'ubicacion_lng') && typeof valor === 'number') return valor.toFixed(5)
-  if (typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(valor)) return formatearFechaHora(valor)
-  return String(valor)
-}
 
 /** Título, ícono y colores de cada evento, con la misma lógica de la plataforma anterior. */
 function describir(r: EventoHistorial) {
@@ -54,7 +24,7 @@ function Cambios({ campos, entidades }: { campos: CamposModificados; entidades?:
     <ul className="mt-3 space-y-2 rounded-lg bg-white/70 p-3 text-sm">
       {Object.entries(campos).map(([campo, { anterior, nuevo }]) => (
         <li key={campo} className="min-w-0">
-          <span className="font-semibold">{NOMBRE_CAMPO[campo] ?? campo.replace(/_/g, ' ')}:</span>{' '}
+          <span className="font-semibold">{nombreCampo(campo)}:</span>{' '}
           {campo === 'foto_evidencia' ? (
             <span className="text-pizarra">{anterior && !nuevo ? 'se eliminó una foto' : !anterior && nuevo ? 'se agregó una foto' : 'se actualizó la foto principal'}</span>
           ) : campo === 'evidencias' ? (

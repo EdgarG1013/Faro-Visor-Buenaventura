@@ -1,5 +1,6 @@
 import type { Calificacion, CamposModificados, EstadoReporte, RegistroAuditoria, Reporte, RespuestaEntidad } from '@/types/database'
 import { cliente } from './supabase'
+import { faltaMigracion } from './errores'
 import { adjuntarArchivos } from './adjuntoService'
 
 /** Reporte con la entidad asignada y su calificación (si ya la tiene). */
@@ -63,7 +64,17 @@ export async function obtenerReporte(idReporte: number): Promise<ReporteConDetal
 /** Punto del mapa público: solo los datos necesarios, sin información del autor. */
 export type PuntoMapa = Pick<Reporte, 'id_reporte' | 'id_usuario' | 'id_entidad_asignada' | 'titulo' | 'categoria' | 'estado' | 'ubicacion_lat' | 'ubicacion_lng' | 'fecha_creacion'>
 
-export async function listarPuntosMapa(): Promise<PuntoMapa[]> {
+/**
+ * Puntos de toda la ciudad. Con las políticas RLS nuevas el ciudadano solo
+ * puede leer sus reportes, así que el mapa usa la función `puntos_mapa()`
+ * (sin datos del autor). Si la base aún no la tiene, se usa la consulta directa.
+ */
+export async function listarPuntosMapa(idUsuario?: string): Promise<PuntoMapa[]> {
+  const rpc = await cliente().rpc('puntos_mapa')
+  if (!rpc.error) {
+    return ((rpc.data ?? []) as (Omit<PuntoMapa, 'id_usuario'> & { propio: boolean })[]).map(({ propio, ...p }) => ({ ...p, id_usuario: propio ? (idUsuario ?? null) : null }))
+  }
+  if (!faltaMigracion(rpc.error)) throw rpc.error
   const { data, error } = await cliente()
     .from('reporte')
     .select('id_reporte, id_usuario, id_entidad_asignada, titulo, categoria, estado, ubicacion_lat, ubicacion_lng, fecha_creacion')

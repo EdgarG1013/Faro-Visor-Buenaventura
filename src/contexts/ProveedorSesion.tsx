@@ -29,12 +29,12 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
         return
       }
       try {
-        const { asegurarPerfil, marcarUltimoAcceso } = await import('@/api/usuarioService')
+        const { asegurarPerfil, registrarAcceso } = await import('@/api/usuarioService')
         const p = await asegurarPerfil(u)
         if (!vigente) return
         setPerfil(p)
         setError(null)
-        void marcarUltimoAcceso(u.id).catch(() => {})
+        void registrarAcceso(u.id).catch(() => {})
       } catch {
         if (vigente) setError('No pudimos cargar tu perfil. Revisa tu conexión e inténtalo de nuevo.')
       } finally {
@@ -63,6 +63,11 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
 
   const cerrarSesion = useCallback(async () => {
     const { cliente } = await import('@/api/supabase')
+    const id = (await cliente().auth.getSession()).data.session?.user.id
+    if (id) {
+      const { registrarAcceso } = await import('@/api/usuarioService')
+      await registrarAcceso(id, 'cierre_sesion').catch(() => {})
+    }
     await cliente().auth.signOut()
     setUsuario(null)
     setPerfil(null)

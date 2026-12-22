@@ -105,6 +105,10 @@ Mismo layout que el ciudadano (`components/panel/`), configurado por rol (`compo
 - **Gráficas** (`components/estadisticas/Graficas.tsx`, guía de visualización): fichas de dato; barra segmentada de 28 px para el estado (ámbar, azul y verde de los grupos, validados para daltonismo, con cantidad dentro y leyenda); columnas y barras horizontales de una sola tinta (marea o `pacifico-700`), ≤ 24 px con el extremo redondeado de 4 px y el valor en la punta; un solo filtro de periodo para todas; vista en tabla en cada gráfica.
 - **Landing con sesión iniciada:** el par "Iniciar sesión / Crear cuenta" se reemplaza por un botón en píldora marea con avatar, nombre y "Entrar al panel" (`BotonSesion`); mientras se verifica la sesión se reserva su espacio.
 
+## Ventanas emergentes
+
+`components/panel/Ventana.tsx` (`<dialog>` nativo): se reservan para consultar algo sin perder la lista de fondo (la ficha de un usuario). En el celular sube desde abajo ocupando el ancho (máx. 92 % del alto); en pantallas grandes va centrada (máx. 42 rem). Atrapa el foco, se cierra con Escape, la X o tocando fuera, y se refleja en la URL (`?usuario=…`) para que "atrás" la cierre. Las confirmaciones destructivas van dentro de la ventana, no en otra encima.
+
 ## Panel de entidad
 
 Mismo layout (`components/entidad/navegacion.ts`): Inicio, Casos, Respuestas y Mapa en la barra lateral y en las pestañas del celular; notificaciones y perfil en "Más".

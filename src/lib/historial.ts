@@ -1,4 +1,6 @@
 import type { CamposModificados, RegistroAuditoria } from '@/types/database'
+import { ESTILO_ESTADO } from '@/constants/estados'
+import { formatearFechaHora } from '@/lib/formato'
 
 /** Campos internos que no aportan al ciudadano. */
 const IGNORADOS = new Set(['ultima_modificacion', 'id_reporte', 'id_usuario', 'fecha_creacion', 'eliminado', 'fecha_eliminacion'])
@@ -81,4 +83,58 @@ export function prepararHistorial(registros: RegistroAuditoria[]): EventoHistori
     eventos.push(evento)
   }
   return eventos
+}
+
+export const NOMBRE_CAMPO: Record<string, string> = {
+  titulo: 'Título',
+  descripcion: 'Descripción',
+  categoria: 'Categoría',
+  direccion: 'Dirección',
+  ubicacion_lat: 'Latitud',
+  ubicacion_lng: 'Longitud',
+  estado: 'Estado',
+  prioridad: 'Prioridad',
+  id_entidad_asignada: 'Entidad asignada',
+  fecha_cierre: 'Fecha de cierre',
+  observaciones_cierre: 'Observaciones de cierre',
+  nota_admin: 'Nota del administrador',
+  foto_evidencia: 'Evidencia',
+  evidencias: 'Evidencias',
+  // Usuarios, entidades y contenido del sitio (auditoría del superadministrador)
+  nombre: 'Nombre',
+  apellido: 'Apellido',
+  rol: 'Rol',
+  estado_cuenta: 'Estado de la cuenta',
+  telefono: 'Teléfono',
+  correo: 'Correo',
+  foto_perfil: 'Foto de perfil',
+  nombre_entidad: 'Nombre de la entidad',
+  tipo_entidad: 'Tipo de entidad',
+  correo_contacto: 'Correo de contacto',
+  telefono_contacto: 'Teléfono de contacto',
+  direccion_oficina: 'Dirección de la oficina',
+  categorias_asignadas: 'Categorías que atiende',
+  id_usuario: 'Usuario vinculado',
+  activo: 'Activo',
+  contenido_testimonio: 'Testimonio',
+  nombre_ciudadano: 'Autor',
+  url_imagen: 'Imagen',
+  orden: 'Orden',
+}
+
+export const nombreCampo = (campo: string) => NOMBRE_CAMPO[campo] ?? campo.replace(/_/g, ' ')
+
+/** Nombres de entidades conocidas, para no mostrar solo su número. */
+export type NombresEntidad = Record<number, string>
+
+export function mostrarValor(campo: string, valor: unknown, entidades: NombresEntidad = {}): string {
+  if (valor === null || valor === undefined || valor === '') return '(vacío)'
+  if (campo === 'id_entidad_asignada' && typeof valor === 'number') return entidades[valor] ?? `Entidad #${valor}`
+  if (campo === 'estado' && typeof valor === 'string') return ESTILO_ESTADO[valor as keyof typeof ESTILO_ESTADO]?.etiqueta ?? valor
+  if ((campo === 'ubicacion_lat' || campo === 'ubicacion_lng') && typeof valor === 'number') return valor.toFixed(5)
+  if (typeof valor === 'boolean') return valor ? 'Sí' : 'No'
+  if (Array.isArray(valor)) return valor.length ? valor.join(', ') : '(ninguna)'
+  if (typeof valor === 'object') return JSON.stringify(valor)
+  if (typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(valor)) return formatearFechaHora(valor)
+  return String(valor)
 }

@@ -1,4 +1,4 @@
-import { BarChart3, Building2, ClipboardList, House, Images, Map, MessageSquareQuote, ShieldCheck, UserRound } from 'lucide-react'
+import { BarChart3, Building2, ClipboardList, FileClock, House, Images, Map, MessageSquareQuote, ShieldCheck, UserRound, UsersRound } from 'lucide-react'
 import type { ConfigPanel, DestinoPanel } from '@/components/panel/tipos'
 
 const inicio: DestinoPanel = { ruta: '/panel/admin', etiqueta: 'Inicio', icono: House, exacta: true }
@@ -9,10 +9,12 @@ const perfil: DestinoPanel = { ruta: '/panel/admin/perfil', etiqueta: 'Mi perfil
 
 /** Secciones exclusivas del superadministrador. */
 const superadmin: DestinoPanel[] = [
+  { ruta: '/panel/admin/usuarios', etiqueta: 'Usuarios', icono: UsersRound },
   { ruta: '/panel/admin/entidades', etiqueta: 'Entidades', icono: Building2 },
   { ruta: '/panel/admin/administradores', etiqueta: 'Administradores', icono: ShieldCheck },
   { ruta: '/panel/admin/testimonios', etiqueta: 'Testimonios', icono: MessageSquareQuote },
   { ruta: '/panel/admin/imagenes', etiqueta: 'Imágenes del sitio', icono: Images },
+  { ruta: '/panel/admin/auditoria', etiqueta: 'Auditoría', icono: FileClock },
 ]
 
 /**

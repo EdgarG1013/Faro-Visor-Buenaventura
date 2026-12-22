@@ -40,8 +40,16 @@ export async function asegurarPerfil(usuario: User): Promise<Usuario> {
   return data as Usuario
 }
 
-export async function marcarUltimoAcceso(id: string) {
-  await cliente().from('usuario').update({ fecha_ultimo_acceso: new Date().toISOString() }).eq('id', id)
+/**
+ * Registra el acceso en `registro_acceso` (la base guarda la IP y la fecha) y
+ * actualiza el último acceso. Sin la migración nueva, solo actualiza la fecha.
+ */
+export async function registrarAcceso(id: string, evento: 'inicio_sesion' | 'cierre_sesion' = 'inicio_sesion') {
+  const { describirDispositivo } = await import('@/lib/dispositivo')
+  const { error } = await cliente().rpc('registrar_acceso', { p_evento: evento, p_agente: describirDispositivo() })
+  if (error && evento === 'inicio_sesion') {
+    await cliente().from('usuario').update({ fecha_ultimo_acceso: new Date().toISOString() }).eq('id', id)
+  }
 }
 
 export type CambiosPerfil = Partial<Pick<Usuario, 'nombre' | 'apellido' | 'telefono' | 'direccion'>>

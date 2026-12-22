@@ -231,7 +231,6 @@ export async function eliminarEntidad(idEntidad: number) {
 /* Administradores                                                     */
 /* ------------------------------------------------------------------ */
 
-const PANELES_ADMIN = ['dashboard', 'reportes', 'usuarios', 'estadisticas', 'mapa', 'imagenes', 'testimonios', 'entidades']
 
 export async function listarAdministradores(): Promise<Usuario[]> {
   const { data, error } = await cliente().from('usuario').select('*').in('rol', ['admin', 'admin_super']).order('fecha_registro', { ascending: false })
@@ -271,8 +270,6 @@ export async function crearAdministrador(datos: DatosAdmin) {
       apellido: datos.apellido.trim() || null,
       correo: datos.correo.trim().toLowerCase(),
       rol: datos.esSuper ? 'admin_super' : 'admin',
-      tipo_admin: datos.esSuper ? 'super' : 'normal',
-      permisos_paneles: datos.esSuper ? [...PANELES_ADMIN, 'administradores'] : PANELES_ADMIN,
       estado_cuenta: 'activo',
       direccion: 'Buenaventura, Valle del Cauca, Colombia',
       verificado_email: false,
@@ -285,8 +282,6 @@ export async function cambiarTipoAdmin(id: string, esSuper: boolean) {
     .from('usuario')
     .update({
       rol: esSuper ? 'admin_super' : 'admin',
-      tipo_admin: esSuper ? 'super' : 'normal',
-      permisos_paneles: esSuper ? [...PANELES_ADMIN, 'administradores'] : PANELES_ADMIN,
     })
     .eq('id', id)
   if (error) throw error
