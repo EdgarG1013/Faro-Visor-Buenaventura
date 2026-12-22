@@ -28,7 +28,7 @@ import { calificarReporte, eliminarReporte, listarHistorial, listarRespuestas, o
 import { listarAdjuntos } from '@/api/adjuntoService'
 import { mensajeDeError } from '@/api/authService'
 import { nombreVisible } from '@/api/usuarioService'
-import type { RespuestaEntidad } from '@/types/database'
+import type { Adjunto, RespuestaEntidad } from '@/types/database'
 import { estaCerrado, puedeEditar, puedeEliminar } from '@/constants/estados'
 import { categoriaPorValor } from '@/lib/clasificarReporte'
 import { formatearFecha, formatearFechaHora, numeroCaso } from '@/lib/formato'
@@ -41,6 +41,8 @@ import { LineaEstados } from '@/components/comunes/LineaEstados'
 import { MapaPuntos } from '@/components/mapa/MapaPuntos'
 import { GaleriaEvidencias } from '@/components/ciudadano/GaleriaEvidencias'
 import { HistorialReporte } from '@/components/ciudadano/HistorialReporte'
+import { VisorMedios } from '@/components/visor/VisorMedios'
+import { ETIQUETA_MEDIO, nombreArchivo, tipoDeMedio } from '@/lib/medios'
 import { EstadoVacio, ErrorCarga, Esqueleto } from '@/components/ciudadano/EstadoVacio'
 
 const claseCampo = 'w-full rounded-xl border border-linea bg-white px-4 py-3 text-base placeholder:text-pizarra/80 focus-visible:border-marea'
@@ -102,6 +104,10 @@ export function DetalleReporte() {
   const categoria = categoriaPorValor(r.categoria)
   const calificacion = r.calificacion[0]
   const listaRespuestas = respuestas.datos ?? []
+  const evidencias: Adjunto[] = [...(adjuntos.datos ?? [])]
+  if (r.foto_evidencia && !evidencias.some((a) => a.url_archivo === r.foto_evidencia)) {
+    evidencias.unshift({ id_adjunto: -1, id_reporte: r.id_reporte, tipo: 'foto', url_archivo: r.foto_evidencia, fecha_subida: r.fecha_creacion })
+  }
   const recargarTodo = () => {
     void reporte.recargar()
     void respuestas.recargar()
@@ -201,10 +207,10 @@ export function DetalleReporte() {
                   <div className="mt-4">
                     {adjuntos.cargando ? (
                       <Esqueleto className="h-40" />
-                    ) : (adjuntos.datos ?? []).length === 0 ? (
+                    ) : evidencias.length === 0 ? (
                       <p className="text-pizarra">Este reporte no tiene fotos ni archivos.{esMio && puedeEditar(r.estado) && ' Puedes agregarlos con "Editar".'}</p>
                     ) : (
-                      <GaleriaEvidencias adjuntos={adjuntos.datos!} variante="grande" />
+                      <GaleriaEvidencias adjuntos={evidencias} variante="grande" />
                     )}
                   </div>
                 </section>
@@ -271,6 +277,7 @@ export function DetalleReporte() {
 
 function ListaRespuestas({ cargando, respuestas, reporte }: { cargando: boolean; respuestas: RespuestaEntidad[]; reporte: ReporteConDetalle }) {
   const { usuario } = useSesion()
+  const [adjuntoAbierto, setAdjuntoAbierto] = useState<string | null>(null)
   if (cargando) return <Esqueleto className="h-28" />
   if (respuestas.length === 0) {
     return (
@@ -300,18 +307,30 @@ function ListaRespuestas({ cargando, respuestas, reporte }: { cargando: boolean;
                   <time dateTime={resp.fecha_respuesta} className="text-sm text-pizarra">{formatearFechaHora(resp.fecha_respuesta)}</time>
                 </p>
                 <p className="mt-2 whitespace-pre-line">{resp.mensaje}</p>
-                {resp.adjunto && (
-                  <a href={resp.adjunto} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-pacifico-700 hover:underline">
-                    <Paperclip className="size-4" aria-hidden />
-                    Ver archivo adjunto
-                  </a>
-                )}
+                {resp.adjunto && <AdjuntoRespuesta url={resp.adjunto} alAbrir={() => setAdjuntoAbierto(resp.adjunto)} />}
               </div>
             </div>
           </li>
         )
       })}
+      <VisorMedios elementos={adjuntoAbierto ? [{ url: adjuntoAbierto }] : []} indice={adjuntoAbierto ? 0 : null} alCambiar={(i) => i === null && setAdjuntoAbierto(null)} />
     </ol>
+  )
+}
+
+/** Adjunto de una respuesta: miniatura si es foto o video; al tocarlo se abre en el visor. */
+function AdjuntoRespuesta({ url, alAbrir }: { url: string; alAbrir: () => void }) {
+  const tipo = tipoDeMedio(url)
+  return (
+    <button type="button" onClick={alAbrir} className="group mt-3 flex items-center gap-3 rounded-lg border border-linea bg-white p-2 pr-4 text-left hover:border-marea/40">
+      <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-md bg-niebla text-pizarra">
+        {tipo === 'imagen' ? <img src={url} alt="" loading="lazy" className="size-full object-cover" /> : <Paperclip className="size-5" aria-hidden />}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold text-pacifico-700 group-hover:underline">Ver {ETIQUETA_MEDIO[tipo].toLowerCase()} adjunto</span>
+        <span className="block truncate text-xs text-pizarra">{nombreArchivo(url)}</span>
+      </span>
+    </button>
   )
 }
 

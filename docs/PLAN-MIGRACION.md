@@ -209,6 +209,7 @@ por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
 - [x] `RutaProtegida` por rol, con redirección al panel de cada rol y regreso a la página pedida después de iniciar sesión
 - [ ] Revisar las políticas RLS de cada tabla (el panel asume que el ciudadano puede leer y escribir sus reportes, adjuntos, calificaciones y notificaciones)
   - **Hallazgo (2026-12-21):** sin iniciar sesión se pueden leer `reporte`, `auditoria_reporte` (que guarda filas completas en `valores_anteriores`/`valores_nuevos`) y `usuario` (datos personales, incluido el correo). Hay que restringir `usuario` y `auditoria_reporte` a su dueño y a la administración, y decidir qué columnas de `reporte` son públicas para el mapa.
+  - Casi todos los adjuntos antiguos tienen `tipo = 'documento'` aunque sean fotos o videos (error de la plataforma anterior). El panel decide el tipo por la extensión; opcionalmente se puede corregir la columna con un `update` por extensión.
   - La auditoría tiene dos formatos (aplicación `{campo: {anterior, nuevo}}` y trigger `{campo: true}` + filas completas) y casi cada cambio queda duplicado; el panel los normaliza y une (`lib/historial.ts`).
 
 ### Fase 2: Autenticación

@@ -25,13 +25,13 @@ export function BarraLateral({ contraida, alternar, noLeidas }: BarraLateralProp
         contraida ? 'w-[4.75rem]' : 'w-64',
       )}
     >
-      <div className={cn('flex h-16 items-center border-b border-linea', contraida ? 'justify-center px-2' : 'px-5')}>
+      <div className={cn('flex h-18 items-center border-b border-linea', contraida ? 'justify-center px-2' : 'px-5')}>
         {contraida ? (
           <Link to="/panel" aria-label="Faro Visor, ir al inicio del panel" className="grid size-10 place-items-center">
             <Faro variante="color" className="h-9 w-auto" />
           </Link>
         ) : (
-          <Logo className="h-10" />
+          <Logo className="h-16" />
         )}
       </div>
 
