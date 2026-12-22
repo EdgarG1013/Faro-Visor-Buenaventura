@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { LayoutAutenticacion } from '@/components/autenticacion/LayoutAutenticacion'
 import { CampoContrasena, CampoTexto } from '@/components/autenticacion/Campos'
 import { AccionesFormulario, Aviso, BotonGoogle, Separador } from '@/components/autenticacion/Piezas'
 import { iniciarConGoogle, iniciarSesion, mensajeDeError } from '@/api/authService'
 import { useSeo } from '@/hooks/useSeo'
+import { useSesion } from '@/hooks/useSesion'
+import { PANEL_POR_ROL } from '@/constants/roles'
 import { CORREO_VALIDO } from '@/lib/validacion'
 
 type Errores = Partial<Record<'correo' | 'contrasena', string>>
@@ -12,6 +14,9 @@ type Errores = Partial<Record<'correo' | 'contrasena', string>>
 export function IniciarSesion() {
   useSeo({ titulo: 'Iniciar sesión' })
   const navegar = useNavigate()
+  const { perfil } = useSesion()
+  // Si venía de una página protegida, vuelve a ella después de ingresar
+  const desde = (useLocation().state as { desde?: string } | null)?.desde
   const [correo, setCorreo] = useState('')
   const [contrasena, setContrasena] = useState('')
   const [errores, setErrores] = useState<Errores>({})
@@ -38,7 +43,7 @@ export function IniciarSesion() {
     setCargando(true)
     try {
       await iniciarSesion(correo.trim(), contrasena)
-      navegar('/panel')
+      navegar(desde ?? '/panel', { replace: true })
     } catch (error) {
       setErrorServidor(mensajeDeError(error))
     } finally {
@@ -54,6 +59,9 @@ export function IniciarSesion() {
       setErrorServidor(mensajeDeError(error))
     }
   }
+
+  // Con la sesión ya iniciada no tiene sentido mostrar el formulario
+  if (perfil) return <Navigate to={desde ?? PANEL_POR_ROL[perfil.rol]} replace />
 
   return (
     <LayoutAutenticacion titulo="Iniciar sesión" descripcion="Sigue tus reportes y recibe un aviso con cada cambio.">

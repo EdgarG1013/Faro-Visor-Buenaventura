@@ -203,25 +203,30 @@ por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
 ### Fase 1: Datos y sesión
 
 - [ ] Resolver los puntos de seguridad de §1.1
-- [ ] `types/database.ts` con `supabase gen types typescript --project-id <id>`
-- [ ] Partir `database.tsx` en `api/*Service.ts`, tipados con `Database`
-- [ ] `hooks/useSesion.ts`: sesión de Supabase + perfil de `usuario` + rol (con contexto)
-- [ ] `ProtectedRoute` por rol y redirección al panel correcto
-- [ ] Revisar las políticas RLS de cada tabla
+- [x] Tipos de las tablas en `types/database.ts` (escritos a mano desde el esquema; reemplazables por `supabase gen types typescript`)
+- [x] Servicios por dominio usados por el panel ciudadano: `usuarioService`, `reporteService`, `adjuntoService`, `notificacionService`, `contenidoService`
+- [x] Sesión global (`contexts/ProveedorSesion.tsx` + `hooks/useSesion.ts`): perfil creado como ciudadano en el primer ingreso
+- [x] `RutaProtegida` por rol, con redirección al panel de cada rol y regreso a la página pedida después de iniciar sesión
+- [ ] Revisar las políticas RLS de cada tabla (el panel asume que el ciudadano puede leer y escribir sus reportes, adjuntos, calificaciones y notificaciones)
+  - **Hallazgo (2026-12-21):** sin iniciar sesión se pueden leer `reporte`, `auditoria_reporte` (que guarda filas completas en `valores_anteriores`/`valores_nuevos`) y `usuario` (datos personales, incluido el correo). Hay que restringir `usuario` y `auditoria_reporte` a su dueño y a la administración, y decidir qué columnas de `reporte` son públicas para el mapa.
+  - La auditoría tiene dos formatos (aplicación `{campo: {anterior, nuevo}}` y trigger `{campo: true}` + filas completas) y casi cada cambio queda duplicado; el panel los normaliza y une (`lib/historial.ts`).
 
 ### Fase 2: Autenticación
 
 - [x] Pantallas de iniciar sesión (correo y Google), registro y recuperar contraseña
 - [ ] Restablecer contraseña (página de destino del enlace del correo)
-- [ ] Creación del perfil en `usuario` en el primer ingreso (hoy está en `App.tsx`)
-- [ ] Verificación de correo
+- [x] Creación del perfil en `usuario` en el primer ingreso (antes estaba en `App.tsx`)
 
 ### Fase 3: Panel ciudadano
 
-- [ ] Layout con navegación lateral (móvil primero)
-- [ ] Nuevo reporte: categoría (con clasificación automática), descripción, foto, ubicación en mapa
-- [ ] Mis reportes, detalle con línea de estados, respuestas y calificación
-- [ ] Notificaciones y perfil
+- [x] Layout: barra lateral contraíble (md+) y, en el celular, barra superior y pestañas inferiores estilo Android con botón central "Reportar"
+- [x] Inicio: resumen por estado, reportes por calificar, recientes y últimos avisos
+- [x] Mis reportes: filtros por estado y búsqueda
+- [x] Nuevo reporte: categoría detectada automáticamente con entidad sugerida, ubicación en mapa (OpenStreetMap + "usar mi ubicación"), hasta 10 evidencias / 50 MB
+- [x] Detalle: seguimiento por estados, respuestas, evidencias, ubicación, historial; editar (registrado o en revisión), eliminar (registrado), calificar o reabrir al cierre
+- [x] Mapa de reportes (míos o toda la ciudad, filtro por estado), notificaciones (tiempo real) y perfil
+- [ ] Probar con una cuenta de ciudadano real contra la base (crear, editar, eliminar, calificar, reabrir)
+- **Cambio de comportamiento:** al calificar con comentario, el testimonio se crea con `activo = false` (pendiente de moderación) en lugar de publicarse de inmediato.
 
 ### Fase 4: Panel de entidad
 

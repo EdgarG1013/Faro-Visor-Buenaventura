@@ -45,7 +45,8 @@ export async function registrarse({ nombre, apellido, correo, contrasena }: Dato
     email: correo,
     password: contrasena,
     options: {
-      data: { nombre, apellido, rol: 'ciudadano' },
+      // Solo datos de presentación: el rol se asigna en la tabla `usuario`
+      data: { nombre, apellido },
       emailRedirectTo: urlDe('/iniciar-sesion'),
     },
   })

@@ -41,7 +41,8 @@ Es el cambio de marca y la reescritura de la antigua *Plataforma de Reporte y At
 
 - **Sitio público:** landing con el faro iluminando el mapa real de Buenaventura, fotos de la ciudad gestionables por el superadministrador, tipos de reporte, proceso de seguimiento, testimonios y preguntas frecuentes.
 - **Autenticación:** registro, inicio de sesión (también con Google) y recuperación de contraseña con Supabase Auth.
-- **En migración:** paneles de ciudadano, entidad responsable, administrador y superadministrador (ver [estado de la migración](#estado-de-la-migración)).
+- **Panel ciudadano:** inicio, mis reportes, nuevo reporte con mapa y evidencias, detalle con seguimiento, calificación y reapertura, mapa de la ciudad, notificaciones en tiempo real y perfil. Barra lateral contraíble en pantallas medianas y grandes, y pestañas inferiores estilo Android en el celular.
+- **En migración:** paneles de entidad responsable, administrador y superadministrador (ver [estado de la migración](#estado-de-la-migración)).
 
 ## Proyectos relacionados
 
@@ -58,9 +59,9 @@ El trabajo avanza por fases; el detalle, el diagnóstico del proyecto anterior y
 | Fase | Alcance | Estado |
 | :-: | :-- | :-: |
 | 0 | Base del proyecto, identidad visual y landing | ✅ |
-| 1 | Datos y sesión: servicios por dominio, tipos de Supabase, rutas protegidas por rol | ⏳ |
+| 1 | Datos y sesión: servicios por dominio, tipos de Supabase, rutas protegidas por rol | 🟡 |
 | 2 | Autenticación completa (falta la página para crear contraseña nueva) | 🟡 |
-| 3 | Panel ciudadano | ⏳ |
+| 3 | Panel ciudadano (pendiente de prueba con datos reales) | 🟡 |
 | 4 | Panel de entidad | ⏳ |
 | 5 | Panel de administración y superadministración | ⏳ |
 | 6 | Infraestructura: Edge Functions, correos, PWA | ⏳ |
@@ -105,6 +106,8 @@ El logo viene en cuatro variantes (color, negativo, blanco y azul) y tres format
 | React Router 8 | Enrutamiento con carga diferida de páginas |
 | Tailwind CSS 4 | Estilos y tokens de marca |
 | Supabase JS | Autenticación, base de datos Postgres y Storage |
+| Leaflet + React Leaflet | Mapas del panel (teselas de OpenStreetMap) |
+| Sonner | Avisos emergentes del panel |
 | lucide-react | Íconos |
 | OpenStreetMap | Datos del mapa de calles de Buenaventura |
 

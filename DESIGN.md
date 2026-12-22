@@ -78,6 +78,21 @@ Sin mayúsculas sostenidas ni rótulos sobre cada sección: el único rótulo es
 - Composiciones en dos columnas asimétricas en escritorio (texto + imagen de producto, texto + datos) y una sola columna en móvil.
 - Texto corrido limitado a ~62-65 caracteres por línea.
 
+## Panel ciudadano (registro de producto)
+
+El panel es interfaz de aplicación: familiar, sobrio y consistente; la marca aparece en el logo, el botón de reportar y una sola tarjeta destacada en Inicio.
+
+- **Estructura:** fondo `fondo-app` (#F5F8FA) con superficies blancas de borde `linea` y radio 12 px. Barra lateral blanca de 16 rem que se contrae a 4,75 rem (solo íconos, con `title` y `aria-label`); la preferencia se guarda en `localStorage` y en tabletas arranca contraída.
+- **Celular:** barra superior de 56 px (isotipo o flecha atrás, título, campana con contador) y pestañas inferiores de 64 px más el área segura: indicador en píldora detrás del ícono activo (patrón Material 3) y botón central "Reportar" elevado en `haz`. Los formularios (nuevo y editar) ocultan las pestañas.
+- **Tipografía:** Red Hat Text en tamaños fijos (0,75 a 1,5 rem); títulos de página en Red Hat Display 700 a 1,5 rem, sin `clamp`.
+- **Estados del reporte** (`constants/estados.ts`), con los colores de la plataforma anterior por pedido expreso:
+  - Grupos (listas, filtros, resumen de Inicio, ventanas del mapa): **Pendientes** (registrado + en revisión) ámbar `amber-100/800`, **En progreso** (en proceso) azul `blue-100/800`, **Resueltos** (cerrado + cerrado y aprobado) verde `green-100/800`.
+  - Estado exacto (detalle): insignia sólida; registrado `blue-600` + blanco, en revisión `yellow-400` + `yellow-950`, en proceso `orange-500` + `orange-950`, cerrado `emerald-500` + `emerald-950`, cerrado y aprobado `green-700` + blanco. Mismos tonos que antes, con el texto ajustado para contraste AA.
+  - Prioridad: alta `red-100/800`, media `yellow-100/800`, baja `green-100/800`.
+- **Componentes:** esqueletos al cargar, estados vacíos que explican qué hacer, errores con "Reintentar", confirmaciones dentro de la página (eliminar, calificar, reabrir) en lugar de ventanas modales, avisos emergentes (Sonner) para resultados de acciones.
+- **Mapas:** Leaflet con teselas de OpenStreetMap. Marcadores coloreados por **categoría**, como antes: luminarias `#FBBF24`, vías `#F97316`, alcantarillado `#3B82F6`, basura `#22C55E`, servicios públicos `#EF4444`, otros `#6B7280`. La página Mapa ocupa todo el alto disponible, con controles flotantes, leyenda por categoría y botón de pantalla completa (simulada donde el navegador no la permite). El selector de ubicación usa un pin `haz` con borde `marea`.
+- **Detalle del reporte:** misma organización que la plataforma anterior, como página: encabezado con estado, prioridad y número de caso; pestañas Detalles / Respuestas / Historial (pestaña en la URL, `?pestana=`); en Detalles, filas con ícono a la izquierda y evidencia multimedia (videos reproducibles).
+
 ## Motion
 
 - Un solo movimiento automático: el haz del faro barre el plano (9 s, coseno) y cada reporte brilla al pasar la luz y se apaga despacio. Se pausa fuera de pantalla y queda quieto con `prefers-reduced-motion`.
