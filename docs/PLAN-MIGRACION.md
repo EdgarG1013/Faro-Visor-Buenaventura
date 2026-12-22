@@ -203,36 +203,58 @@ por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
 ### Fase 1: Datos y sesión
 
 - [ ] Resolver los puntos de seguridad de §1.1
-- [ ] `types/database.ts` con `supabase gen types typescript --project-id <id>`
-- [ ] Partir `database.tsx` en `api/*Service.ts`, tipados con `Database`
-- [ ] `hooks/useSesion.ts`: sesión de Supabase + perfil de `usuario` + rol (con contexto)
-- [ ] `ProtectedRoute` por rol y redirección al panel correcto
-- [ ] Revisar las políticas RLS de cada tabla
+- [x] Tipos de las tablas en `types/database.ts` (escritos a mano desde el esquema; reemplazables por `supabase gen types typescript`)
+- [x] Servicios por dominio usados por el panel ciudadano: `usuarioService`, `reporteService`, `adjuntoService`, `notificacionService`, `contenidoService`
+- [x] Sesión global (`contexts/ProveedorSesion.tsx` + `hooks/useSesion.ts`): perfil creado como ciudadano en el primer ingreso
+- [x] `RutaProtegida` por rol, con redirección al panel de cada rol y regreso a la página pedida después de iniciar sesión
+- [ ] Revisar las políticas RLS de cada tabla (el panel asume que el ciudadano puede leer y escribir sus reportes, adjuntos, calificaciones y notificaciones)
+  - **Hallazgo (2026-12-21):** sin iniciar sesión se pueden leer `reporte`, `auditoria_reporte` (que guarda filas completas en `valores_anteriores`/`valores_nuevos`) y `usuario` (datos personales, incluido el correo). Hay que restringir `usuario` y `auditoria_reporte` a su dueño y a la administración, y decidir qué columnas de `reporte` son públicas para el mapa.
+  - Casi todos los adjuntos antiguos tienen `tipo = 'documento'` aunque sean fotos o videos (error de la plataforma anterior). El panel decide el tipo por la extensión; opcionalmente se puede corregir la columna con un `update` por extensión.
+  - La auditoría tiene dos formatos (aplicación `{campo: {anterior, nuevo}}` y trigger `{campo: true}` + filas completas) y casi cada cambio queda duplicado; el panel los normaliza y une (`lib/historial.ts`).
 
 ### Fase 2: Autenticación
 
 - [x] Pantallas de iniciar sesión (correo y Google), registro y recuperar contraseña
 - [ ] Restablecer contraseña (página de destino del enlace del correo)
-- [ ] Creación del perfil en `usuario` en el primer ingreso (hoy está en `App.tsx`)
-- [ ] Verificación de correo
+- [x] Creación del perfil en `usuario` en el primer ingreso (antes estaba en `App.tsx`)
 
 ### Fase 3: Panel ciudadano
 
-- [ ] Layout con navegación lateral (móvil primero)
-- [ ] Nuevo reporte: categoría (con clasificación automática), descripción, foto, ubicación en mapa
-- [ ] Mis reportes, detalle con línea de estados, respuestas y calificación
-- [ ] Notificaciones y perfil
+- [x] Layout: barra lateral contraíble (md+) y, en el celular, barra superior y pestañas inferiores estilo Android con botón central "Reportar"
+- [x] Inicio: resumen por estado, reportes por calificar, recientes y últimos avisos
+- [x] Mis reportes: filtros por estado y búsqueda
+- [x] Nuevo reporte: categoría detectada automáticamente con entidad sugerida, ubicación en mapa (OpenStreetMap + "usar mi ubicación"), hasta 10 evidencias / 50 MB
+- [x] Detalle: seguimiento por estados, respuestas, evidencias, ubicación, historial; editar (registrado o en revisión), eliminar (registrado), calificar o reabrir al cierre
+- [x] Mapa de reportes (míos o toda la ciudad, filtro por estado), notificaciones (tiempo real) y perfil
+- [ ] Probar con una cuenta de ciudadano real contra la base (crear, editar, eliminar, calificar, reabrir)
+- **Cambio de comportamiento:** al calificar con comentario, el testimonio se crea con `activo = false` (pendiente de moderación) en lugar de publicarse de inmediato.
 
 ### Fase 4: Panel de entidad
 
-- [ ] Casos asignados, filtros, detalle, respuesta con adjuntos, cambio de estado
-- [ ] Mapa y estadísticas propias
+- [x] Mismas secciones que el panel anterior (Dashboard → Inicio, Gestión de casos, Mapa, Respuestas) sobre el layout común; en el celular, esas cuatro en pestañas y notificaciones y perfil en "Más"
+- [x] Inicio: casos asignados, por responder, en atención y resueltos; estado, casos por categoría y categorías que atiende la entidad
+- [x] Gestión de casos con búsqueda (también por ciudadano) y filtros en la URL; columna de respuesta
+- [x] Respuestas: por responder (sin respuesta o el ciudadano escribió último), respondidos y todos
+- [x] Detalle con formulario de respuesta (mensaje, estado en revisión, en proceso o cerrado, archivos en `adjunto_respuesta`), nota de la administración, datos del ciudadano; avisa por notificación y correo (`entity_response`) y registra el cambio de estado en la auditoría
+- [x] Cuenta sin entidad vinculada o entidad desactivada: aviso en lugar del panel
+- [x] Respuestas con la interfaz del panel anterior (lista con filtro y "Responder"; vista completa por secciones) y oficio institucional en PDF: editor, campos llenados desde el caso, firma dibujada o subida, vista previa y envío por correo con el PDF adjunto (`enviar-oficio`)
+- [ ] Probar con una cuenta real de entidad (y desplegar `enviar-oficio`)
+- **Decisiones:** solo se muestran los casos asignados (`id_entidad_asignada`). El panel anterior también filtraba por `categorias_asignadas`, pero comparaba ids (`vias_mal_estado`) con nombres (`Vías en Mal Estado`) y nunca coincidía. Los mensajes con formato HTML de la plataforma anterior se muestran saneados (`lib/html.ts`); los nuevos son texto plano.
 
 ### Fase 5: Panel de administración
 
-- [ ] Verificación y asignación de reportes, gestión de entidades y usuarios, estadísticas
-- [ ] Solo superadmin: testimonios, imágenes, auditoría, permisos por panel (`permisos_paneles`)
-- [ ] Gestión de imágenes del hero (`configuracion_imagenes`, tipo `landing_hero`): subir a Storage, ordenar, activar o desactivar. La landing ya las lee (`useImagenesHero`); mientras no existan muestra las fotos libres por defecto
+- [x] Layout compartido con el ciudadano (`components/panel/LayoutPanel`): barra lateral contraíble con grupos; en el celular, pestañas Inicio, Casos, Mapa y Estadísticas, más el cajón "Más" con todas las secciones
+- [x] Inicio: usuarios, reportes de hoy, resueltos, pendientes, distribución por estado, casos por revisar y actividad reciente
+- [x] Gestión de casos: búsqueda y filtros por estado, prioridad, categoría y entidad (en la URL); tabla en escritorio y tarjetas en el celular
+- [x] Detalle del caso: estado, prioridad, entidad (sugiere las que atienden la categoría) y nota, con avisos y correos al ciudadano y a la entidad como antes, y auditoría por campo; datos del ciudadano; respuestas e historial
+- [x] Mapa con ventana ampliada y ficha pública de cualquier reporte; validaciones ciudadanas con evidencias (migración 5)
+- [x] Mapa (toda la ciudad) y estadísticas con periodo (6 meses, 12 meses, todo), formato elegible por gráfica (barras, columnas, torta, línea), casos por entidad y exportación (CSV para Excel o PDF). La entidad tiene la misma página con sus casos
+- [x] Solo superadmin: entidades (crear, editar, activar, eliminar; usuario asignado por correo), administradores (crear con cliente aparte para no cerrar la sesión, cambiar tipo, activar o desactivar), testimonios (publicar, ocultar, eliminar) e imágenes del hero (subir o enlazar, ordenar, quitar)
+- [x] Secciones por rol, como la plataforma anterior (`permisos_paneles` y `tipo_admin` se eliminan en la migración)
+- [x] Solo superadmin: Usuarios (lista con filtros y ficha emergente: datos, reportes, calificaciones, respuestas, cambios y últimos accesos; activar o desactivar la cuenta) y Auditoría (cambios de reportes, usuarios, entidades, testimonios e imágenes, con autor e IP; inicios y cierres de sesión con IP y dispositivo)
+- [ ] Aplicar las migraciones de `supabase/migrations` (limpieza, auditoría y RLS reales) junto con el redespliegue: ver `docs/BASE-DE-DATOS.md`
+- [ ] Probar con cuentas reales de administrador y superadministrador
+- **Decisiones:** el "Verificador" de la plataforma anterior (diagnóstico de la base) no se migró; los administradores no se borran (solo se desactivan) porque borrar la fila de `usuario` dejaba la cuenta de acceso huérfana.
 
 ### Fase 6: Infraestructura
 

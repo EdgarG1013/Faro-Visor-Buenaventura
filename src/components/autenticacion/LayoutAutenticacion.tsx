@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { Bell, Camera, Star } from 'lucide-react'
 import { Logo } from '@/components/comunes/Logo'
 import { Faro } from '@/components/comunes/Faro'
+import { useImagenFondoAcceso } from '@/hooks/useImagenFondoAcceso'
+import { cn } from '@/lib/utils'
 
 const BENEFICIOS = [
   { icono: Camera, titulo: 'Reporta', texto: 'Con foto y el punto exacto en el mapa.' },
@@ -20,9 +22,13 @@ interface LayoutAutenticacionProps {
  * a la izquierda la marca (solo en pantallas grandes), a la derecha el formulario.
  */
 export function LayoutAutenticacion({ titulo, descripcion, children }: LayoutAutenticacionProps) {
+  const fondo = useImagenFondoAcceso()
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       <aside className="relative isolate hidden overflow-hidden bg-hondo text-white lg:flex lg:flex-col lg:justify-center lg:px-14 xl:px-20">
+        {/* Foto de fondo (la de la plataforma anterior, cambiable desde Imágenes del sitio) bajo el azul de la marca */}
+        {fondo && <img src={fondo} alt="" aria-hidden className="absolute inset-0 -z-20 size-full animate-[aparecer_600ms_ease-out] object-cover grayscale-[35%] motion-reduce:animate-none" />}
+        <div className={cn('absolute inset-0 -z-10', fondo ? 'bg-linear-to-br from-hondo/95 via-hondo/88 to-marea/80' : 'bg-hondo')} aria-hidden />
         {/* Faro con sus haces, muy tenue, como fondo */}
         <Faro variante="negativo" className="pointer-events-none absolute -right-52 -bottom-56 -z-10 w-[34rem] opacity-[0.08]" />
         <div className="max-w-lg">
