@@ -194,6 +194,11 @@ por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
 - [x] Favicon, íconos PWA y `manifest.json` generados desde el logo
 - [x] Landing: hero con faro animado, categorías, seguimiento por estados, entidades, preguntas frecuentes
 - [x] Rutas con páginas temporales "en construcción" y página 404
+- [x] Rediseño de la landing con el mismo contenido de la versión anterior (hero, cómo funciona, tipos de reporte, por qué existe, proceso, testimonios) más entidades y preguntas frecuentes
+- [x] Logos vectoriales (color, negativo, blanco) e isotipo en capas (`components/comunes/Faro.tsx`)
+- [x] Pie de página con las columnas de Tempest-Tura (Plataforma, Legal, Síguenos, Emergencias) y logo en negativo
+- [x] Iniciar sesión, registro y recuperar contraseña (diseño de referencia: Anilez) conectados a Supabase Auth
+- [x] `PRODUCT.md` y `DESIGN.md`; auditoría de diseño aplicada (foco accesible, carga diferida de rutas y de Supabase)
 
 ### Fase 1: Datos y sesión
 
@@ -206,7 +211,8 @@ por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
 
 ### Fase 2: Autenticación
 
-- [ ] Iniciar sesión (correo y Google), registro, recuperar y restablecer contraseña
+- [x] Pantallas de iniciar sesión (correo y Google), registro y recuperar contraseña
+- [ ] Restablecer contraseña (página de destino del enlace del correo)
 - [ ] Creación del perfil en `usuario` en el primer ingreso (hoy está en `App.tsx`)
 - [ ] Verificación de correo
 

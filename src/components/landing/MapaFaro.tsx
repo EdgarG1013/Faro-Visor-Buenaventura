@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
+import { CapasFaro } from '@/components/comunes/Faro'
+import { LINTERNA_ISOTIPO } from '@/components/comunes/trazosIsotipo'
 
 /**
  * Ilustración del hero: el faro barre con su haz un plano esquemático de la
@@ -17,6 +19,8 @@ const ANGULO_MIN = -26
 const ANGULO_MAX = 42
 const APERTURA = 8
 const PERIODO_MS = 9000
+/** Escala del isotipo dentro del plano; se ubica para que su linterna coincida con LAMPARA. */
+const ESCALA_FARO = 0.34
 
 type Estado = 'registrado' | 'proceso' | 'resuelto'
 
@@ -183,8 +187,8 @@ export function MapaFaro({ className }: { className?: string }) {
           </g>
 
           {/* Tierra y manzanas */}
-          <path d={TIERRA} fill="#0b2a4c" />
-          <g clipPath="url(#recorte-tierra)" fill="#123b66" fillOpacity="0.75">
+          <path d={TIERRA} fill="var(--color-hondo-700)" />
+          <g clipPath="url(#recorte-tierra)" fill="var(--color-hondo-600)" fillOpacity="0.75">
             {MANZANAS.map((m, i) => (
               <rect key={i} x={m.x} y={m.y} width={m.w} height={m.h} rx="5" />
             ))}
@@ -215,16 +219,11 @@ export function MapaFaro({ className }: { className?: string }) {
             </g>
           ))}
 
-          {/* Faro */}
-          <g>
-            <path d="M40 360 C 60 330, 130 326, 150 356 L 150 380 H 36 Z" fill="#0b2a4c" />
-            <polygon points="82,218 110,218 120,344 72,344" fill="#f4f8fb" />
-            <polygon points="84,236 108,236 109,250 83,250" fill="var(--color-marea)" opacity="0.35" />
-            <rect x="78" y="206" width="36" height="12" fill="var(--color-senal)" />
-            <rect x="74" y="202" width="44" height="5" rx="2" fill="#f4f8fb" />
-            <rect x="82" y="184" width="28" height="18" fill="var(--color-haz)" />
-            <path d="M80 184 C 80 166, 112 166, 112 184 Z" fill="#f4f8fb" />
-            <circle cx="96" cy="164" r="3.5" fill="#f4f8fb" />
+          {/* Faro: el isotipo real, sin sus haces fijos; el haz animado sale de su linterna */}
+          <g
+            transform={`translate(${LAMPARA.x - LINTERNA_ISOTIPO.x * ESCALA_FARO} ${LAMPARA.y - LINTERNA_ISOTIPO.y * ESCALA_FARO}) scale(${ESCALA_FARO})`}
+          >
+            <CapasFaro variante="negativo" rayos={false} linternaEncendida />
           </g>
         </svg>
 

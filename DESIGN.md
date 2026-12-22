@@ -1,0 +1,80 @@
+# Design
+
+Sistema visual de Faro Visor Buenaventura, derivado de lo que ya está construido (landing, autenticación). Los tokens viven en `src/styles/globals.css`. Contexto estratégico en `PRODUCT.md`.
+
+## Visual Theme
+
+Noche en el puerto y una luz constante. El hero es azul profundo con el faro del logo barriendo un plano esquemático de la ciudad; el resto de la página es claro, ordenado y legible. Un solo momento memorable (el haz) y todo lo demás tranquilo.
+
+- **Estrategia de color:** comprometida. El azul de marca cubre hero, "Por qué", entidades y pie de página; las secciones intermedias alternan blanco y niebla para dar ritmo.
+- **Referencia de tono:** cercano y claro, como un vecino que conoce la ciudad. Nunca alarma (ver anti-referencias en PRODUCT.md).
+
+## Color Palette
+
+Colores tomados de `Recursos/Vector/*.svg`.
+
+| Token | Hex | Rol |
+|---|---|---|
+| `marea` | `#013A6F` | Texto principal, botón primario, superficies de marca |
+| `marea-800` | `#002B54` | Hover del botón primario |
+| `hondo` | `#061B33` | Fondo nocturno del hero, panel de autenticación, tarjeta de entidades |
+| `hondo-700` / `hondo-600` | `#0B2A4C` / `#123B66` | Tierra y manzanas del plano del hero |
+| `pacifico` | `#03AEC0` | Solo decoración y sobre fondos azules (2,7:1 sobre blanco: **no** usar como texto en claro) |
+| `pacifico-700` | `#027A88` | Texto, enlaces e íconos turquesa sobre fondos claros (5,1:1) |
+| `pacifico-50` / `pacifico-900` | `#E6F6F8` / `#01535C` | Avisos de éxito |
+| `haz` | `#FEBC37` | CTA sobre azul, acentos, estrellas, foco sobre azul (10,3:1 sobre hondo) |
+| `haz-300` | `#FED47F` | Hover del CTA amarillo |
+| `senal` | `#EE1F1F` | Franja del faro y borde de campos con error; uso mínimo |
+| `senal-50` / `senal-700` / `senal-900` | `#FDECEC` / `#B3161A` / `#8A1114` | Avisos y mensajes de error |
+| `niebla` | `#EEF4F8` | Fondo de secciones alternas y avisos neutros |
+| `linea` | `#D5E2EA` | Bordes y divisores |
+| `pizarra` | `#44576B` | Texto secundario (7,4:1 sobre blanco, 6,7:1 sobre niebla) |
+
+Texto sobre azul: blanco al 80-85% para cuerpo, 70% como mínimo para notas pequeñas.
+
+**Foco:** `--color-foco` es `marea` por defecto y cambia a `haz` dentro de `.bg-hondo` y `.bg-marea`, para mantener 3:1 frente a cualquier fondo.
+
+## Typography
+
+Dos versiones de la misma familia (Google Fonts):
+
+- **Red Hat Display** (600-900) para títulos: geométrica, de proporciones normales y terminaciones amables; en peso 800 se parece a las letras "FARO VISOR" del logo. Reemplazó a Archivo ancho, que se veía aplastado.
+- **Red Hat Text** (400-700) para texto corrido, botones y formularios: la versión de la familia dibujada para leer en tamaños pequeños.
+
+Todos los tamaños de título viven en clases de `globals.css`; para cambiar la escala se edita ahí, no en cada componente.
+
+| Clase | Uso | Tamaño |
+|---|---|---|
+| `titular` | Titular del hero, "404" | `clamp(2.375rem, 5.6vw, 4rem)`, 800, interletrado -0,015em |
+| `titular-panel` | Titular del panel de marca (login/registro) | `clamp(2rem, 3vw, 2.75rem)`, 800 |
+| `subtitular` | Títulos de sección (h2) | `clamp(1.75rem, 3vw, 2.375rem)`, 800, interletrado -0,01em |
+| `titulo-formulario` | Títulos de formularios y páginas pequeñas | `clamp(1.625rem, 2.6vw, 2rem)`, 800 |
+| `texto-intro` | Párrafo bajo un título de sección | 1,0625rem, interlineado 1,65 |
+| cuerpo | Texto general | 1rem (16 px), interlineado 1,6 |
+| h3 | Subtítulos | 1-1,125rem, 700 |
+| notas | Aclaraciones | 0,875rem |
+
+Sin mayúsculas sostenidas ni rótulos sobre cada sección: el único rótulo es el del hero ("Sistema de seguimiento ciudadano de Buenaventura").
+
+## Components
+
+- **Botones** (`components/ui/boton.ts`): pastilla redondeada, 600, `px-6 py-3`. Variantes: `haz` (CTA sobre azul), `marea` (primario sobre claro), `contorno-claro` (secundario sobre azul), `contorno` (secundario sobre claro). Etiquetas con verbo + objeto.
+- **Logo** (`components/comunes/Logo.tsx`): `color` sobre claro, `negativo` sobre azul (textos blancos, haces y olas en color). Siempre enlaza al inicio.
+- **Faro** (`components/comunes/Faro.tsx`): isotipo en capas (rayos, faro, olas) generado desde los vectores; variantes `color`, `negativo`, `blanco`. Se usa animado en el hero y como marca de agua muy tenue (6-8%) en "Por qué" y en el panel de autenticación, siempre lejos del texto.
+- **Campos de formulario** (`components/autenticacion/Campos.tsx`): etiqueta visible arriba, alto 48 px, radio 12 px, error en texto debajo enlazado con `aria-describedby`, borde rojo con `aria-invalid`. Contraseña con botón mostrar/ocultar.
+- **Avisos** (`Piezas.tsx`): fondo tinte + ícono + texto; `role="alert"` para errores, `role="status"` para confirmaciones.
+- **Línea de estados** (`SeccionSeguimiento`): los cinco estados reales del reporte; hecho = círculo marea con check, actual = círculo haz con anillo, pendiente = contorno.
+- **Radios:** 12-16 px en tarjetas y paneles; pastilla completa en botones y chips; el marco del celular es la única excepción (imita un dispositivo).
+- **Sombras:** casi no se usan; la separación se logra con fondo (blanco/niebla/azul) o borde `linea`, nunca borde + sombra difusa juntos.
+
+## Layout
+
+- Contenedor `max-w-7xl` con margen lateral de 16 px en móvil y 24 px desde `sm`.
+- Secciones con `py-20` (móvil) y `py-28` (escritorio); el ritmo de fondos es: hondo, blanco, niebla, marea, blanco, niebla, blanco, marea (pie).
+- Composiciones en dos columnas asimétricas en escritorio (texto + imagen de producto, texto + datos) y una sola columna en móvil.
+- Texto corrido limitado a ~62-65 caracteres por línea.
+
+## Motion
+
+- Un solo movimiento automático: el haz del faro barre el plano (9 s, coseno) y cada reporte brilla al pasar la luz y se apaga despacio. Se pausa fuera de pantalla y queda quieto con `prefers-reduced-motion`.
+- Microinteracciones solo como respuesta: cambio de color en hover (150 ms), giro del "+" en preguntas frecuentes, giro del indicador de carga (desactivado con movimiento reducido).

@@ -1,39 +1,89 @@
 /*
  * Identidad visual de Faro Visor Buenaventura.
- * Todos los colores salen del logo: el azul del faro y del mar (marea),
- * la segunda ola (pacífico), el haz de luz (haz) y la franja roja de la linterna (señal).
+ * Colores tomados de los vectores del logo (Recursos/Vector):
+ *   marea    #013A6F  el faro y la primera ola
+ *   pacifico #03AEC0  la segunda ola y "VISOR"
+ *   haz      #FEBC37  los haces de luz
+ *   senal    #EE1F1F  la franja de la linterna (solo acentos mínimos)
+ * El turquesa puro no alcanza 4,5:1 sobre blanco: para texto e íconos sobre
+ * fondos claros se usa pacifico-700.
  */
 @theme {
-  --font-sans: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Red Hat Text', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Red Hat Display', 'Red Hat Text', ui-sans-serif, system-ui, sans-serif;
 
-  --color-marea: #0d3b6e;
-  --color-marea-800: #0a2f59;
-  --color-hondo: #071e38;
-  --color-pacifico: #05afc3;
-  --color-pacifico-700: #037f91;
-  --color-haz: #fdbb30;
-  --color-haz-300: #fed37a;
-  --color-senal: #e3232a;
-  --color-niebla: #eef4f7;
-  --color-linea: #d7e3ea;
-  --color-pizarra: #46596e;
+  --color-marea: #013a6f;
+  --color-marea-800: #002b54;
+  --color-hondo: #061b33;
+  --color-pacifico: #03aec0;
+  --color-pacifico-50: #e6f6f8;
+  --color-pacifico-700: #027a88;
+  --color-pacifico-900: #01535c;
+  --color-haz: #febc37;
+  --color-haz-300: #fed47f;
+  --color-senal: #ee1f1f;
+  --color-senal-50: #fdecec;
+  --color-senal-700: #b3161a;
+  --color-senal-900: #8a1114;
+  --color-niebla: #eef4f8;
+  --color-linea: #d5e2ea;
+  --color-hondo-700: #0b2a4c;
+  --color-hondo-600: #123b66;
+  --color-pizarra: #44576b;
+
+  --ease-salida: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Titulares anchos y pesados, como las letras del logo */
+/*
+ * Escala tipográfica. Los títulos usan Red Hat Display (geométrica y pesada,
+ * cercana a las letras del logo); el texto corrido, Red Hat Text.
+ * Cada clase incluye su tamaño para que toda la escala se ajuste desde aquí.
+ */
+
+/* Titular principal del hero (y el 404) */
 @utility titular {
-  font-stretch: 125%;
-  font-weight: 900;
-  letter-spacing: -0.01em;
-  line-height: 0.95;
+  font-family: var(--font-display);
+  font-size: clamp(2.375rem, 5.6vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.04;
   text-wrap: balance;
 }
 
-@utility subtitular {
-  font-stretch: 115%;
+/* Titular del panel de marca en iniciar sesión y registro */
+@utility titular-panel {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3vw, 2.75rem);
   font-weight: 800;
-  letter-spacing: -0.005em;
-  line-height: 1.05;
+  letter-spacing: -0.015em;
+  line-height: 1.06;
   text-wrap: balance;
+}
+
+/* Títulos de sección (h2) */
+@utility subtitular {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.375rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* Títulos de formularios y páginas pequeñas */
+@utility titulo-formulario {
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 2.6vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* Párrafo que acompaña a un título de sección */
+@utility texto-intro {
+  font-size: 1.0625rem;
+  line-height: 1.65;
 }
 
 @layer base {
@@ -44,12 +94,29 @@
 
   body {
     @apply bg-white font-sans text-marea antialiased;
-    font-size: 1.0625rem;
+    font-size: 1rem;
     line-height: 1.6;
   }
 
+  p {
+    text-wrap: pretty;
+  }
+
+  /*
+   * Foco visible con 3:1 frente al fondo (WCAG 2.4.11): azul marea sobre
+   * superficies claras, amarillo haz sobre las azules.
+   */
+  :root {
+    --color-foco: var(--color-marea);
+  }
+
+  .bg-hondo,
+  .bg-marea {
+    --color-foco: var(--color-haz);
+  }
+
   :focus-visible {
-    outline: 3px solid var(--color-haz);
+    outline: 3px solid var(--color-foco);
     outline-offset: 3px;
     border-radius: 4px;
   }

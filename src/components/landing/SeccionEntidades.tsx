@@ -11,10 +11,10 @@ const BENEFICIOS = [
 export function SeccionEntidades() {
   return (
     <section id="entidades" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
-      <div className="grid gap-10 rounded-[2rem] bg-marea p-8 text-white sm:p-12 lg:grid-cols-2 lg:gap-16 lg:p-16">
+      <div className="grid gap-10 rounded-2xl bg-hondo p-8 text-white sm:p-12 lg:grid-cols-2 lg:gap-16 lg:p-16">
         <div>
-          <h2 className="subtitular text-[clamp(1.875rem,3.8vw,2.75rem)]">¿Trabajas en una entidad de la ciudad?</h2>
-          <p className="mt-5 max-w-md text-white/80">
+          <h2 className="subtitular">¿Trabajas en una entidad de la ciudad?</h2>
+          <p className="mt-5 max-w-md leading-relaxed text-white/85">
             Secretarías, empresas de servicios públicos y dependencias de la Alcaldía atienden aquí los reportes que
             les corresponden. La administración de la plataforma crea las cuentas de cada entidad.
           </p>
@@ -29,7 +29,7 @@ export function SeccionEntidades() {
               <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-pacifico text-hondo">
                 <Check className="size-4" strokeWidth={3} aria-hidden />
               </span>
-              <span className="text-lg">{beneficio}</span>
+              <span className="texto-intro">{beneficio}</span>
             </li>
           ))}
         </ul>

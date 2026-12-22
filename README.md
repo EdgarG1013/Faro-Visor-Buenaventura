@@ -42,5 +42,6 @@ src/
 ## Identidad visual
 
 Los colores salen del logo y viven como tokens de Tailwind en `src/styles/globals.css`:
-`marea` #0D3B6E, `pacifico` #05AFC3, `haz` #FDBB30, `senal` #E3232A, `hondo` #071E38, `niebla` #EEF4F7.
-Tipografía: Archivo (los titulares usan su versión ancha mediante las utilidades `titular` y `subtitular`).
+`marea` #013A6F, `pacifico` #03AEC0, `haz` #FEBC37, `senal` #EE1F1F, `hondo` #061B33, `niebla` #EEF4F8.
+El detalle completo del sistema visual está en [`DESIGN.md`](DESIGN.md) y el contexto de producto en [`PRODUCT.md`](PRODUCT.md).
+Tipografía: Red Hat Display para títulos y Red Hat Text para el texto; los tamaños de título están centralizados en las clases `titular`, `subtitular` y `titulo-formulario`.

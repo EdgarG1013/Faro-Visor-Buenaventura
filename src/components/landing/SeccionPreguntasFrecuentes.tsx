@@ -30,11 +30,11 @@ const PREGUNTAS = [
 export function SeccionPreguntasFrecuentes() {
   return (
     <section id="preguntas" className="mx-auto max-w-3xl px-4 pb-24 sm:px-6">
-      <h2 className="subtitular text-[clamp(2rem,4.2vw,3rem)]">Preguntas frecuentes</h2>
-      <div className="mt-10 border-b border-linea">
+      <h2 className="subtitular">Preguntas frecuentes</h2>
+      <div className="mt-8 border-b border-linea">
         {PREGUNTAS.map(({ pregunta, respuesta }) => (
           <details key={pregunta} className="group border-t border-linea">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-bold [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-bold sm:text-[1.0625rem] [&::-webkit-details-marker]:hidden">
               {pregunta}
               <Plus
                 className="size-6 shrink-0 text-pacifico-700 transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"
