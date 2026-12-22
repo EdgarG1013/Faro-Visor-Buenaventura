@@ -1,5 +1,6 @@
 import type { AuthError } from '@supabase/supabase-js'
 import { cliente, ErrorSinConexion } from './supabase'
+import { marcarBienvenida, tomarBienvenida } from '@/lib/transicionSesion'
 
 /** Traduce los errores de Supabase Auth a mensajes que explican qué hacer. */
 export function mensajeDeError(error: unknown): string {
@@ -20,11 +21,17 @@ export function mensajeDeError(error: unknown): string {
 const urlDe = (ruta: string) => `${window.location.origin}${ruta}`
 
 export async function iniciarSesion(correo: string, contrasena: string) {
+  // Antes de entrar: el aviso de sesión iniciada puede llegar antes de que esto termine
+  marcarBienvenida()
   const { error } = await cliente().auth.signInWithPassword({ email: correo, password: contrasena })
-  if (error) throw error
+  if (error) {
+    tomarBienvenida()
+    throw error
+  }
 }
 
 export async function iniciarConGoogle() {
+  marcarBienvenida()
   const { error } = await cliente().auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: urlDe('/panel') },

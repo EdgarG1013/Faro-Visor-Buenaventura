@@ -2,7 +2,18 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import type { User } from '@supabase/supabase-js'
 import { supabaseConfigurado } from '@/api/config'
 import type { Usuario } from '@/types/database'
+import type { Rol } from '@/types/database'
+import { movimientoReducido, tomarBienvenida } from '@/lib/transicionSesion'
+import { TransicionSesion, type Transicion } from '@/components/comunes/TransicionSesion'
+import { router } from '@/routes'
 import { SesionContexto, type EstadoSesion } from './sesionContexto'
+
+const SUBTITULO_ENTRADA: Record<Rol, string> = {
+  ciudadano: 'Abriendo tu panel…',
+  entidad: 'Abriendo el panel de tu entidad…',
+  admin: 'Abriendo el panel de administración…',
+  admin_super: 'Abriendo el panel de administración…',
+}
 
 /**
  * Mantiene la sesión de Supabase y el perfil del usuario disponibles para toda
@@ -14,6 +25,13 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const [perfil, setPerfil] = useState<Usuario | null>(null)
   const [cargando, setCargando] = useState(supabaseConfigurado)
   const [error, setError] = useState<string | null>(null)
+  const [transicion, setTransicion] = useState<Transicion | null>(null)
+
+  /** Muestra la transición y la desvanece al terminar (o cuando se pida). */
+  const ocultarTransicion = useCallback(() => {
+    setTransicion((t) => t && { ...t, saliendo: true })
+    window.setTimeout(() => setTransicion(null), 320)
+  }, [])
 
   useEffect(() => {
     if (!supabaseConfigurado) return
@@ -35,6 +53,12 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
         setPerfil(p)
         setError(null)
         void registrarAcceso(u.id).catch(() => {})
+        // Bienvenida solo tras iniciar sesión (no al recargar)
+        if (tomarBienvenida()) {
+          const duracion = movimientoReducido() ? 700 : 1600
+          setTransicion({ tipo: 'entrada', titulo: p.nombre ? `Hola, ${p.nombre}` : 'Hola', subtitulo: SUBTITULO_ENTRADA[p.rol] ?? 'Abriendo tu panel…', duracion })
+          window.setTimeout(ocultarTransicion, duracion)
+        }
       } catch {
         if (vigente) setError('No pudimos cargar tu perfil. Revisa tu conexión e inténtalo de nuevo.')
       } finally {
@@ -59,24 +83,42 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       vigente = false
       desuscribir()
     }
-  }, [])
+  }, [ocultarTransicion])
 
+  /**
+   * Cierra la sesión con la despedida en pantalla: se muestra al menos un
+   * momento (aunque la salida sea instantánea) y termina en la portada.
+   */
   const cerrarSesion = useCallback(async () => {
-    const { cliente } = await import('@/api/supabase')
-    const id = (await cliente().auth.getSession()).data.session?.user.id
-    if (id) {
-      const { registrarAcceso } = await import('@/api/usuarioService')
-      await registrarAcceso(id, 'cierre_sesion').catch(() => {})
+    const duracion = movimientoReducido() ? 600 : 1300
+    setTransicion({ tipo: 'salida', titulo: perfil?.nombre ? `Hasta pronto, ${perfil.nombre}` : 'Hasta pronto', subtitulo: 'Cerrando tu sesión…', duracion })
+    const minimo = new Promise((resolver) => window.setTimeout(resolver, duracion))
+    try {
+      const { cliente } = await import('@/api/supabase')
+      const id = (await cliente().auth.getSession()).data.session?.user.id
+      if (id) {
+        const { registrarAcceso } = await import('@/api/usuarioService')
+        await registrarAcceso(id, 'cierre_sesion').catch(() => {})
+      }
+      await cliente().auth.signOut()
+    } finally {
+      await minimo
+      setUsuario(null)
+      setPerfil(null)
+      await router.navigate('/', { replace: true })
+      ocultarTransicion()
     }
-    await cliente().auth.signOut()
-    setUsuario(null)
-    setPerfil(null)
-  }, [])
+  }, [perfil?.nombre, ocultarTransicion])
 
   const valor = useMemo<EstadoSesion>(
     () => ({ usuario, perfil, cargando, error, cerrarSesion, actualizarPerfilLocal: setPerfil }),
     [usuario, perfil, cargando, error, cerrarSesion],
   )
 
-  return <SesionContexto.Provider value={valor}>{children}</SesionContexto.Provider>
+  return (
+    <SesionContexto.Provider value={valor}>
+      {children}
+      {transicion && <TransicionSesion transicion={transicion} />}
+    </SesionContexto.Provider>
+  )
 }

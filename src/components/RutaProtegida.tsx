@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
-import { LoaderCircle } from 'lucide-react'
 import type { Rol } from '@/types/database'
 import { useSesion } from '@/hooks/useSesion'
+import { FaroAnimado } from '@/components/comunes/FaroAnimado'
 import { botonClases } from '@/components/ui/boton'
 import { PANEL_POR_ROL } from '@/constants/roles'
 
@@ -22,8 +22,8 @@ export function RutaProtegida({ roles, children }: RutaProtegidaProps) {
   if (cargando) {
     return (
       <div className="grid min-h-screen place-items-center bg-niebla" role="status">
-        <div className="flex flex-col items-center gap-3 text-pizarra">
-          <LoaderCircle className="size-8 animate-spin text-marea motion-reduce:animate-none" aria-hidden />
+        <div className="flex flex-col items-center gap-4 text-pizarra">
+          <FaroAnimado variante="color" className="w-20" />
           Verificando tu sesión…
         </div>
       </div>

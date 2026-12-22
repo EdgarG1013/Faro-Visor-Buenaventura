@@ -109,6 +109,10 @@ Mismo layout que el ciudadano (`components/panel/`), configurado por rol (`compo
 
 Inicio de sesión, registro y recuperación comparten `LayoutAutenticacion`: a la izquierda (≥ lg) el panel de marca, a la derecha el formulario. El panel lleva la foto `login_background` de `configuracion_imagenes` (cambiable en Imágenes del sitio → Fondo de acceso) al 35 % en escala de grises, bajo un degradado `hondo/95 → hondo/88 → marea/80` que asegura el contraste del texto blanco; entra con un fundido de 600 ms cuando ya cargó. Sin foto, el panel es `hondo` liso.
 
+## Transiciones de sesión
+
+Al iniciar sesión (con correo o Google; no al recargar con la sesión abierta) y al cerrarla aparece una pantalla breve `hondo` con el faro al centro (`FaroAnimado`): los haces se encienden desde la linterna en 650 ms y luego laten, la linterna brilla, y debajo va el saludo en Red Hat Display ("Hola, Ana" / "Hasta pronto, Ana"), una línea de contexto y una barra `haz` de progreso. Entrada: 1,6 s; salida: mínimo 1,3 s y termina en la portada. Entra con un fundido de 200 ms y sale con uno de 300 ms. Con movimiento reducido no hay animación y dura 0,6–0,7 s. El cargador "Verificando tu sesión…" usa el mismo faro en color sobre `niebla`.
+
 ## Ventanas emergentes
 
 `components/panel/Ventana.tsx` (`<dialog>` nativo): se reservan para consultar algo sin perder la lista de fondo (la ficha de un usuario). En el celular sube desde abajo ocupando el ancho (máx. 92 % del alto); en pantallas grandes va centrada (máx. 42 rem). Atrapa el foco, se cierra con Escape, la X o tocando fuera, y se refleja en la URL (`?usuario=…`) para que "atrás" la cierre. Las confirmaciones destructivas van dentro de la ventana, no en otra encima.

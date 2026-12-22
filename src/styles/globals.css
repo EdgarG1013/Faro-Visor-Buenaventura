@@ -104,6 +104,70 @@
   pointer-events: none;
 }
 
+/* Faro animado de las transiciones de sesión: los haces se encienden desde la
+   linterna y luego laten; con movimiento reducido quedan fijos */
+@keyframes haz-encender {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@keyframes haz-latir {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+@keyframes linterna-brillo {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@keyframes progreso {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.faro-haz {
+  transform-box: view-box;
+  animation:
+    haz-encender 650ms var(--ease-salida) both,
+    haz-latir 1.8s ease-in-out 650ms infinite;
+}
+.faro-haz-izquierdo {
+  transform-origin: 339px 290px;
+}
+.faro-haz-derecho {
+  transform-origin: 451px 290px;
+}
+.faro-brillo {
+  transform-box: view-box;
+  transform-origin: 396px 281px;
+  animation: linterna-brillo 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .faro-haz,
+  .faro-brillo {
+    animation: none;
+  }
+}
+
 /* Fundido de entrada (fotos de fondo) */
 @keyframes aparecer {
   from {
