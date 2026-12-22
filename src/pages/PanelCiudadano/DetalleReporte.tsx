@@ -43,6 +43,7 @@ import { HistorialReporte } from '@/components/ciudadano/HistorialReporte'
 import { Dato, ListaRespuestas } from '@/components/reporte/PiezasDetalle'
 import { evidenciasDe } from '@/lib/evidencias'
 import { EstadoVacio, ErrorCarga, Esqueleto } from '@/components/panel/EstadoVacio'
+import { SeccionConfirmaciones } from '@/components/reporte/ConfirmacionesComunidad'
 
 const claseCampo = 'w-full rounded-xl border border-linea bg-white px-4 py-3 text-base placeholder:text-pizarra/80 focus-visible:border-marea'
 const PESTANAS_VALIDAS = ['detalles', 'respuestas', 'historial'] as const
@@ -197,6 +198,7 @@ export function DetalleReporte() {
                     )}
                   </div>
                 </section>
+                <SeccionConfirmaciones idReporte={r.id_reporte} />
 
                 {calificacion && (
                   <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 sm:p-6">

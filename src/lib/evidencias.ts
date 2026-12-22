@@ -11,3 +11,8 @@ export function evidenciasDe(reporte: Pick<Reporte, 'id_reporte' | 'foto_evidenc
   }
   return lista
 }
+
+/** Las evidencias públicas con la forma que espera la galería. */
+export function comoAdjuntos(evidencias: { url: string; tipo: Adjunto['tipo'] }[], idReporte: number): Adjunto[] {
+  return evidencias.map((e, i) => ({ id_adjunto: -(i + 1), id_reporte: idReporte, tipo: e.tipo, url_archivo: e.url, fecha_subida: '' }))
+}

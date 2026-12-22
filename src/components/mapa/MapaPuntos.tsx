@@ -2,6 +2,7 @@ import 'leaflet/dist/leaflet.css'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import L from 'leaflet'
+import { BadgeCheck } from 'lucide-react'
 import { MapContainer, Marker, Popup, TileLayer, ZoomControl, useMap } from 'react-leaflet'
 import type { EstadoReporte } from '@/types/database'
 import { GRUPOS, grupoDe } from '@/constants/estados'
@@ -16,6 +17,9 @@ export interface PuntoEnMapa {
   /** Color del marcador (el de su categoría, como en la plataforma anterior). */
   color: string
   categoria?: string
+  descripcion?: string | null
+  /** Confirmaciones de otros ciudadanos. */
+  validaciones?: number
   /** Si se indica, la ventana del punto enlaza al detalle. */
   enlace?: string
 }
@@ -51,10 +55,57 @@ interface MapaPuntosProps {
   interactivo?: boolean
   /** Posición de los botones de acercar y alejar. */
   posicionZoom?: L.ControlPosition
+  /** Con esto, la ventana de cada punto tiene "Ver detalles" (abre la ficha del reporte). */
+  alVerDetalles?: (id: number) => void
+}
+
+/** Ventana de un punto: categoría, estado, título, descripción, confirmaciones y acceso al detalle. */
+function ContenidoPopup({ punto: p, alVerDetalles }: { punto: PuntoEnMapa; alVerDetalles?: (id: number) => void }) {
+  const mapa = useMap()
+  const grupo = GRUPOS[grupoDe(p.estado)]
+  return (
+    <div className="font-sans text-sm text-marea">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {p.categoria && (
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-pizarra">
+            <span className="size-2.5 rounded-full" style={{ background: p.color }} aria-hidden />
+            {p.categoria}
+          </span>
+        )}
+        <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${grupo.insignia}`}>{grupo.etiqueta}</span>
+      </div>
+      <div className="mt-2 text-base leading-snug font-bold">{p.titulo}</div>
+      {p.descripcion && <div className="mt-1 line-clamp-3 leading-relaxed text-pizarra">{p.descripcion}</div>}
+      {!!p.validaciones && (
+        <div className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-pacifico-700">
+          <BadgeCheck className="size-3.5" aria-hidden />
+          {p.validaciones === 1 ? '1 vecino lo confirma' : `${p.validaciones} vecinos lo confirman`}
+        </div>
+      )}
+      {alVerDetalles ? (
+        <button
+          type="button"
+          onClick={() => {
+            mapa.closePopup()
+            alVerDetalles(p.id)
+          }}
+          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-marea px-4 py-2 text-sm font-semibold text-white hover:bg-marea-800"
+        >
+          Ver detalles
+        </button>
+      ) : (
+        p.enlace && (
+          <Link to={p.enlace} className="mt-3 flex w-full items-center justify-center rounded-full bg-marea px-4 py-2 text-sm font-semibold !text-white hover:bg-marea-800">
+            Ver caso
+          </Link>
+        )
+      )}
+    </div>
+  )
 }
 
 /** Mapa de Buenaventura con reportes. */
-export function MapaPuntos({ puntos, className, interactivo = true, posicionZoom = 'topleft' }: MapaPuntosProps) {
+export function MapaPuntos({ puntos, className, interactivo = true, posicionZoom = 'topleft', alVerDetalles }: MapaPuntosProps) {
   return (
     <MapContainer
       center={CENTRO_BUENAVENTURA}
@@ -72,17 +123,8 @@ export function MapaPuntos({ puntos, className, interactivo = true, posicionZoom
       {puntos.map((p) => (
         <Marker key={p.id} position={[p.lat, p.lng]} icon={iconoPunto(p.color, !interactivo)}>
           {interactivo && (
-            <Popup>
-              <p className="!m-0 font-sans font-bold text-marea">{p.titulo}</p>
-              {p.categoria && <p className="!mt-1 !mb-0 font-sans text-pizarra">{p.categoria}</p>}
-              <span className={`mt-2 inline-block rounded-full border px-2 py-0.5 font-sans text-xs font-semibold ${GRUPOS[grupoDe(p.estado)].insignia}`}>
-                {GRUPOS[grupoDe(p.estado)].etiqueta}
-              </span>
-              {p.enlace && (
-                <Link to={p.enlace} className="mt-2 block font-sans font-semibold !text-pacifico-700">
-                  Ver detalle
-                </Link>
-              )}
+            <Popup minWidth={250} maxWidth={300} autoPanPaddingTopLeft={[16, 150]} autoPanPaddingBottomRight={[16, 90]}>
+              <ContenidoPopup punto={p} alVerDetalles={alVerDetalles} />
             </Popup>
           )}
         </Marker>

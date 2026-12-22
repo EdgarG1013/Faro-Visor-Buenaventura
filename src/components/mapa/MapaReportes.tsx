@@ -9,6 +9,8 @@ import { categoriaPorValor } from '@/lib/clasificarReporte'
 import { cn } from '@/lib/utils'
 import { MapaPuntos, type PuntoEnMapa } from '@/components/mapa/MapaPuntos'
 import { ErrorCarga } from '@/components/panel/EstadoVacio'
+import { Ventana } from '@/components/panel/Ventana'
+import { FichaReportePublico } from './FichaReportePublico'
 
 type Alcance = 'mios' | 'todos'
 type FiltroEstado = 'todos' | GrupoEstado
@@ -36,6 +38,8 @@ export function MapaReportes({ modo, idEntidad }: MapaReportesProps) {
   const [alcance, setAlcance] = useState<Alcance>(modo === 'ciudadano' ? 'mios' : 'todos')
   const [filtro, setFiltro] = useState<FiltroEstado>('todos')
   const [leyendaAbierta, setLeyendaAbierta] = useState(false)
+  // Ficha del reporte abierta desde el mapa (panel ciudadano)
+  const [ficha, setFicha] = useState<number | null>(null)
   const contenedor = useRef<HTMLDivElement>(null)
   const [completa, setCompleta] = useState(false)
   const [simulada, setSimulada] = useState(false)
@@ -83,6 +87,8 @@ export function MapaReportes({ modo, idEntidad }: MapaReportesProps) {
             estado: p.estado,
             color: categoria.color,
             categoria: categoria.nombre,
+            descripcion: p.descripcion ?? null,
+            validaciones: p.validaciones ?? 0,
             // El ciudadano solo enlaza sus reportes; la administración, todos los casos
             enlace: esAdmin ? `/panel/admin/casos/${p.id_reporte}` : esEntidad ? `/panel/entidad/casos/${p.id_reporte}` : p.id_usuario === usuario!.id ? `/panel/reportes/${p.id_reporte}` : undefined,
           }
@@ -104,7 +110,7 @@ export function MapaReportes({ modo, idEntidad }: MapaReportesProps) {
           <ErrorCarga alReintentar={() => void recargar()} texto="No pudimos cargar el mapa de reportes." />
         </div>
       ) : (
-        <MapaPuntos puntos={puntos} className="size-full" posicionZoom="bottomright" />
+        <MapaPuntos puntos={puntos} className="size-full" posicionZoom="bottomright" alVerDetalles={modo === 'ciudadano' ? setFicha : undefined} />
       )}
 
       {/* Controles flotantes */}
@@ -179,6 +185,9 @@ export function MapaReportes({ modo, idEntidad }: MapaReportesProps) {
           ))}
         </ul>
       </div>
+      <Ventana abierta={ficha !== null} alCerrar={() => setFicha(null)} titulo="Detalles del reporte">
+        {ficha !== null && <FichaReportePublico key={ficha} idReporte={ficha} alCambiar={() => void recargar()} />}
+      </Ventana>
     </div>
   )
 }

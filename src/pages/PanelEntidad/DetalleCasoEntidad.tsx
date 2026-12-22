@@ -19,6 +19,7 @@ import { HistorialReporte } from '@/components/ciudadano/HistorialReporte'
 import { Dato, ListaRespuestas } from '@/components/reporte/PiezasDetalle'
 import { EstadoVacio, ErrorCarga, Esqueleto } from '@/components/panel/EstadoVacio'
 import { useEntidad } from '@/components/entidad/contexto'
+import { SeccionConfirmaciones } from '@/components/reporte/ConfirmacionesComunidad'
 
 const PESTANAS = ['detalles', 'respuestas', 'historial'] as const
 type IdPestana = (typeof PESTANAS)[number]
@@ -136,6 +137,7 @@ export function DetalleCasoEntidad() {
                     {adjuntos.cargando ? <Esqueleto className="h-40" /> : evidencias.length === 0 ? <p className="text-pizarra">El ciudadano no adjuntó fotos ni archivos.</p> : <GaleriaEvidencias adjuntos={evidencias} variante="grande" />}
                   </div>
                 </section>
+                <SeccionConfirmaciones idReporte={c.id_reporte} />
               </div>
             )}
             {pestana === 'respuestas' && (

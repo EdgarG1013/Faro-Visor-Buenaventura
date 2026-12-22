@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Camera, FileText, Film, X } from 'lucide-react'
-import { MAXIMO_ARCHIVOS, MAXIMO_TOTAL_BYTES, TIPOS_PERMITIDOS } from '@/api/adjuntoService'
+import { MAXIMO_ARCHIVOS, MAXIMO_TOTAL_BYTES, TIPOS_IMAGEN, TIPOS_PERMITIDOS, TIPOS_VIDEO } from '@/api/adjuntoService'
 import { formatearTamano } from '@/lib/formato'
 
 interface SubidaEvidenciasProps {
@@ -8,10 +8,15 @@ interface SubidaEvidenciasProps {
   alCambiar: (archivos: File[]) => void
   /** Archivos que ya tiene el reporte (al editar), para respetar el límite total. */
   existentes?: number
+  /** Máximo de archivos (por defecto, el de un reporte). */
+  maximo?: number
+  /** Solo fotos y videos (sin PDF), p. ej. al confirmar un reporte ajeno. */
+  soloMedios?: boolean
 }
 
 /** Fotos, videos o PDF del problema. En el celular abre la cámara o la galería. */
-export function SubidaEvidencias({ archivos, alCambiar, existentes = 0 }: SubidaEvidenciasProps) {
+export function SubidaEvidencias({ archivos, alCambiar, existentes = 0, maximo = MAXIMO_ARCHIVOS, soloMedios = false }: SubidaEvidenciasProps) {
+  const permitidos = soloMedios ? [...TIPOS_IMAGEN, ...TIPOS_VIDEO] : TIPOS_PERMITIDOS
   const id = useId()
   const entrada = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
@@ -19,17 +24,17 @@ export function SubidaEvidencias({ archivos, alCambiar, existentes = 0 }: Subida
   useEffect(() => () => vistas.forEach((v) => v && URL.revokeObjectURL(v)), [vistas])
 
   const total = archivos.reduce((s, a) => s + a.size, 0)
-  const disponibles = MAXIMO_ARCHIVOS - existentes - archivos.length
+  const disponibles = maximo - existentes - archivos.length
 
   const agregar = (lista: FileList | null) => {
     setError('')
     if (!lista?.length) return
     const nuevos = Array.from(lista)
-    const rechazados = nuevos.filter((a) => !TIPOS_PERMITIDOS.includes(a.type))
-    const validos = nuevos.filter((a) => TIPOS_PERMITIDOS.includes(a.type))
-    if (rechazados.length) setError(`No se admite ${rechazados.map((a) => a.name).join(', ')}. Usa fotos (JPG, PNG, WEBP), videos (MP4, MOV, WEBM) o PDF.`)
+    const rechazados = nuevos.filter((a) => !permitidos.includes(a.type))
+    const validos = nuevos.filter((a) => permitidos.includes(a.type))
+    if (rechazados.length) setError(`No se admite ${rechazados.map((a) => a.name).join(', ')}. Usa fotos (JPG, PNG, WEBP)${soloMedios ? ' o' : ','} videos (MP4, MOV, WEBM)${soloMedios ? '' : ' o PDF'}.`)
     if (validos.length > disponibles) {
-      setError(`Puedes adjuntar hasta ${MAXIMO_ARCHIVOS} archivos por reporte; te quedan ${Math.max(0, disponibles)}.`)
+      setError(`Puedes adjuntar hasta ${maximo} archivos; te quedan ${Math.max(0, disponibles)}.`)
       return
     }
     const nuevoTotal = total + validos.reduce((s, a) => s + a.size, 0)
@@ -72,7 +77,7 @@ export function SubidaEvidencias({ archivos, alCambiar, existentes = 0 }: Subida
         id={id}
         type="file"
         multiple
-        accept={TIPOS_PERMITIDOS.join(',')}
+        accept={permitidos.join(',')}
         className="sr-only"
         onChange={(e) => {
           agregar(e.target.files)
@@ -85,9 +90,9 @@ export function SubidaEvidencias({ archivos, alCambiar, existentes = 0 }: Subida
       >
         <Camera className="size-6" aria-hidden />
         <span>
-          <span className="block font-semibold text-marea">Agregar fotos, videos o PDF</span>
+          <span className="block font-semibold text-marea">{soloMedios ? 'Agregar fotos o videos' : 'Agregar fotos, videos o PDF'}</span>
           <span className="block text-sm">
-            Hasta {MAXIMO_ARCHIVOS} archivos y {formatearTamano(MAXIMO_TOTAL_BYTES)} en total
+            Hasta {maximo} archivos y {formatearTamano(MAXIMO_TOTAL_BYTES)} en total
             {archivos.length > 0 && `. Llevas ${archivos.length} (${formatearTamano(total)})`}
           </span>
         </span>

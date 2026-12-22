@@ -62,7 +62,12 @@ export async function obtenerReporte(idReporte: number): Promise<ReporteConDetal
 }
 
 /** Punto del mapa público: solo los datos necesarios, sin información del autor. */
-export type PuntoMapa = Pick<Reporte, 'id_reporte' | 'id_usuario' | 'id_entidad_asignada' | 'titulo' | 'categoria' | 'estado' | 'ubicacion_lat' | 'ubicacion_lng' | 'fecha_creacion'>
+export type PuntoMapa = Pick<Reporte, 'id_reporte' | 'id_usuario' | 'id_entidad_asignada' | 'titulo' | 'categoria' | 'estado' | 'ubicacion_lat' | 'ubicacion_lng' | 'fecha_creacion'> & {
+  /** Hasta 280 caracteres (función puntos_mapa, migración 5). */
+  descripcion?: string | null
+  /** Confirmaciones de otros ciudadanos. */
+  validaciones?: number
+}
 
 /**
  * Puntos de toda la ciudad. Con las políticas RLS nuevas el ciudadano solo
@@ -72,12 +77,12 @@ export type PuntoMapa = Pick<Reporte, 'id_reporte' | 'id_usuario' | 'id_entidad_
 export async function listarPuntosMapa(idUsuario?: string): Promise<PuntoMapa[]> {
   const rpc = await cliente().rpc('puntos_mapa')
   if (!rpc.error) {
-    return ((rpc.data ?? []) as (Omit<PuntoMapa, 'id_usuario'> & { propio: boolean })[]).map(({ propio, ...p }) => ({ ...p, id_usuario: propio ? (idUsuario ?? null) : null }))
+    return ((rpc.data ?? []) as (Omit<PuntoMapa, 'id_usuario'> & { propio: boolean })[]).map(({ propio, ...p }) => ({ ...p, validaciones: Number(p.validaciones ?? 0), id_usuario: propio ? (idUsuario ?? null) : null }))
   }
   if (!faltaMigracion(rpc.error)) throw rpc.error
   const { data, error } = await cliente()
     .from('reporte')
-    .select('id_reporte, id_usuario, id_entidad_asignada, titulo, categoria, estado, ubicacion_lat, ubicacion_lng, fecha_creacion')
+    .select('id_reporte, id_usuario, id_entidad_asignada, titulo, descripcion, categoria, estado, ubicacion_lat, ubicacion_lng, fecha_creacion')
     .or(NO_ELIMINADO)
     .not('ubicacion_lat', 'is', null)
     .not('ubicacion_lng', 'is', null)

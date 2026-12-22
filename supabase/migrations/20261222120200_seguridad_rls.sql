@@ -191,7 +191,9 @@ create trigger proteger_reporte before insert or update on public.reporte
   for each row execute function public.proteger_reporte();
 
 -- Puntos del mapa de la ciudad: sin autor (solo si es propio), sin eliminados.
-create or replace function public.puntos_mapa()
+-- (drop: la migración 5 cambia sus columnas y así esta se puede volver a aplicar)
+drop function if exists public.puntos_mapa();
+create function public.puntos_mapa()
 returns table (
   id_reporte bigint,
   titulo text,

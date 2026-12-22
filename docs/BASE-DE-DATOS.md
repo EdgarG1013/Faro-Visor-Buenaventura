@@ -37,6 +37,7 @@ Revisión hecha solo con lecturas, usando la clave pública (la misma que usa la
 | `20261222120000_limpieza_esquema.sql` | Todo lo de la tabla anterior |
 | `20261222120100_auditoria_y_accesos.sql` | Funciones de rol para las políticas; tabla `registro_acceso` y función `registrar_acceso()`; tabla `auditoria_cambios` con triggers en usuarios, entidades, tipos de entidad, testimonios e imágenes; IP y autor en `auditoria_reporte` |
 | `20261222120200_seguridad_rls.sql` | Quita todas las políticas actuales de las tablas de la app y crea las nuevas por rol; triggers que protegen columnas; función `puntos_mapa()`; políticas del bucket `resportes-multimedia` |
+| `20261224120000_validaciones_ciudadanas.sql` | Tablas `validacion_reporte` y `evidencia_validacion` (un ciudadano confirma el reporte de otro y suma fotos o videos de su carpeta; no el propio, ni cerrados, una vez por reporte); aviso automático al dueño; `puntos_mapa()` suma descripción y confirmaciones; `detalle_publico_reporte()` da la ficha de cualquier reporte sin datos del autor ni documentos |
 | `20261223120000_firma_entidad.sql` | Tabla `firma_entidad` (responsable, cargo e imagen de la firma de los oficios): la ve y edita solo la propia entidad (y la administración la ve); queda en la auditoría |
 
 ### Quién puede qué (resumen de las políticas)

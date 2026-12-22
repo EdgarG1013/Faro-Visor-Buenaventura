@@ -146,3 +146,29 @@ select prueba.esperar('firma: un ciudadano no la edita', prueba.filas($$update f
 select set_config('request.jwt.claims', '{"sub":"20000000-0000-0000-0000-000000000002"}', true);
 select prueba.esperar('firma: la administración la ve', (select count(*) from firma_entidad) = 1);
 rollback;
+
+-- ================= validaciones ciudadanas (migración 5) =================
+begin; set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"50000000-0000-0000-0000-000000000005"}', true);
+select prueba.esperar('validar: Beto ve la descripción del reporte de Ana en el mapa', (select count(*) from puntos_mapa() where id_reporte = 1 and not propio) = 1);
+select prueba.esperar('validar: la ficha pública de un reporte ajeno no trae al autor', (select not (detalle_publico_reporte(1) ? 'id_usuario') and detalle_publico_reporte(1) ->> 'titulo' is not null));
+select prueba.esperar('validar: Beto puede validar el reporte abierto de Ana', (select (detalle_publico_reporte(1) ->> 'puede_validar')::boolean));
+select prueba.esperar('validar: Beto confirma el reporte de Ana', prueba.filas($$insert into validacion_reporte (id_reporte, id_usuario, comentario) values (1, auth.uid(), 'Yo también lo vi')$$) = 1);
+select prueba.esperar('validar: NO confirma dos veces', prueba.falla($$insert into validacion_reporte (id_reporte, id_usuario) values (1, auth.uid())$$));
+select prueba.esperar('validar: NO confirma su propio reporte', prueba.falla($$insert into validacion_reporte (id_reporte, id_usuario) values (4, auth.uid())$$));
+select prueba.esperar('validar: NO confirma un caso cerrado', prueba.falla($$insert into validacion_reporte (id_reporte, id_usuario) values (2, auth.uid())$$));
+select prueba.esperar('validar: NO confirma a nombre de otro', prueba.falla($$insert into validacion_reporte (id_reporte, id_usuario) values (3, '40000000-0000-0000-0000-000000000004')$$));
+select prueba.esperar('validar: agrega una foto desde su carpeta', prueba.filas($$insert into evidencia_validacion (id_validacion, url_archivo, tipo) values ((select id_validacion from validacion_reporte where id_usuario = auth.uid()), 'https://x.supabase.co/storage/v1/object/public/resportes-multimedia/50000000-0000-0000-0000-000000000005/f.jpg', 'foto')$$) = 1);
+select prueba.esperar('validar: NO agrega fotos de carpetas ajenas', prueba.falla($$insert into evidencia_validacion (id_validacion, url_archivo, tipo) values ((select id_validacion from validacion_reporte where id_usuario = auth.uid()), 'https://x.supabase.co/storage/v1/object/public/resportes-multimedia/40000000-0000-0000-0000-000000000004/f.jpg', 'foto')$$));
+select prueba.esperar('validar: la ficha cuenta la confirmación y la marca como suya', (select (detalle_publico_reporte(1) ->> 'validaciones')::int = 1 and detalle_publico_reporte(1) -> 'mi_validacion' is not null and jsonb_array_length(detalle_publico_reporte(1) -> 'comunidad' -> 0 -> 'evidencias') = 1));
+select set_config('request.jwt.claims', '{"sub":"40000000-0000-0000-0000-000000000004"}', true);
+select prueba.esperar('validar: a Ana le llegó el aviso', exists (select 1 from notificaciones where tipo = 'mensaje_sistema' and id_reporte = 1));
+select prueba.esperar('validar: Ana (dueña) ve la confirmación', (select count(*) from validacion_reporte where id_reporte = 1) = 1);
+select prueba.esperar('validar: Ana no puede borrar la confirmación de Beto', prueba.filas($$delete from validacion_reporte where id_reporte = 1$$) = 0);
+select set_config('request.jwt.claims', '{"sub":"30000000-0000-0000-0000-000000000003"}', true);
+select prueba.esperar('validar: una entidad no valida (solo ciudadanos)', prueba.falla($$insert into validacion_reporte (id_reporte, id_usuario) values (1, auth.uid())$$));
+select set_config('request.jwt.claims', '{"sub":"50000000-0000-0000-0000-000000000005"}', true);
+select prueba.esperar('validar: Beto retira su confirmación', prueba.filas($$delete from validacion_reporte where id_usuario = auth.uid()$$) = 1);
+reset role; set local role anon;
+select prueba.esperar('validar: sin sesión no hay ficha pública', prueba.falla($$select detalle_publico_reporte(1)$$));
+rollback;
