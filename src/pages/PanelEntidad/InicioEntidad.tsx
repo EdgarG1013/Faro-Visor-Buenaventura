@@ -89,7 +89,7 @@ export function InicioEntidad() {
                 <ul className="space-y-2">
                   {porResponder.slice(0, 4).map((c) => (
                     <li key={c.id_reporte}>
-                      <TarjetaReporte reporte={c} ruta={`/panel/entidad/casos/${c.id_reporte}?responder=1`} aviso={avisoRespuesta(c)} />
+                      <TarjetaReporte reporte={c} ruta={`/panel/entidad/respuestas/${c.id_reporte}`} aviso={avisoRespuesta(c)} />
                     </li>
                   ))}
                 </ul>

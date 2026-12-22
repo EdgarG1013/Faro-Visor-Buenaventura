@@ -130,3 +130,19 @@ select prueba.esperar('super: ve la auditoría de cambios con autor e IP (x-forw
 select prueba.esperar('super: cambio de entidad guarda anterior y nuevo',
   (select cambios -> 'nombre_entidad' ->> 'anterior' = 'Invias' and cambios -> 'nombre_entidad' ->> 'nuevo' = 'Invias S.A.' from auditoria_cambios where tabla='entidad'));
 rollback;
+
+-- ================= firma institucional (migración 4) =================
+begin; set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"30000000-0000-0000-0000-000000000003"}', true);
+select prueba.esperar('firma: la entidad guarda su firma', prueba.filas($$insert into firma_entidad (id_entidad, firmante_nombre, firmante_cargo) values (1, 'Directora', 'Directora regional')$$) = 1);
+select prueba.esperar('firma: la entidad la actualiza', prueba.filas($$update firma_entidad set firmante_cargo='Gerente' where id_entidad=1$$) = 1);
+select prueba.esperar('firma: NO crea la de otra entidad', prueba.falla($$insert into firma_entidad (id_entidad, firmante_nombre) values (999, 'x')$$));
+reset role;
+select prueba.esperar('firma: el cambio queda en la auditoría', exists (select 1 from auditoria_cambios where tabla='firma_entidad' and id_registro='1' and id_usuario='30000000-0000-0000-0000-000000000003'));
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"40000000-0000-0000-0000-000000000004"}', true);
+select prueba.esperar('firma: un ciudadano no la ve', (select count(*) from firma_entidad) = 0);
+select prueba.esperar('firma: un ciudadano no la edita', prueba.filas($$update firma_entidad set firmante_nombre='x'$$) = 0);
+select set_config('request.jwt.claims', '{"sub":"20000000-0000-0000-0000-000000000002"}', true);
+select prueba.esperar('firma: la administración la ve', (select count(*) from firma_entidad) = 1);
+rollback;

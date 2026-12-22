@@ -37,6 +37,7 @@ Revisión hecha solo con lecturas, usando la clave pública (la misma que usa la
 | `20261222120000_limpieza_esquema.sql` | Todo lo de la tabla anterior |
 | `20261222120100_auditoria_y_accesos.sql` | Funciones de rol para las políticas; tabla `registro_acceso` y función `registrar_acceso()`; tabla `auditoria_cambios` con triggers en usuarios, entidades, tipos de entidad, testimonios e imágenes; IP y autor en `auditoria_reporte` |
 | `20261222120200_seguridad_rls.sql` | Quita todas las políticas actuales de las tablas de la app y crea las nuevas por rol; triggers que protegen columnas; función `puntos_mapa()`; políticas del bucket `resportes-multimedia` |
+| `20261223120000_firma_entidad.sql` | Tabla `firma_entidad` (responsable, cargo e imagen de la firma de los oficios): la ve y edita solo la propia entidad (y la administración la ve); queda en la auditoría |
 
 ### Quién puede qué (resumen de las políticas)
 
@@ -76,6 +77,20 @@ bash supabase/pruebas/probar.sh
 ```
 
 Resultado al 22 de diciembre de 2026: 74 de 74, aplicando las migraciones una y dos veces.
+
+## Oficios de respuesta: función `enviar-oficio`
+
+Las entidades pueden responder con un oficio institucional en PDF (membrete con el logo de Faro Visor y el de la entidad, datos del ciudadano llenados desde el caso y firma del responsable). El PDF se genera en el navegador, se guarda en el caso (el ciudadano lo ve con el visor de la app) y se envía por correo como adjunto con la Edge Function `supabase/functions/enviar-oficio`.
+
+A diferencia de `send-email`, esta función no confía en el navegador: exige sesión, comprueba que la respuesta es de quien llama y que el caso está asignado a su entidad, busca el correo del ciudadano en la base y solo adjunta un PDF de la carpeta de quien llama. El correo sale con *responder a* el correo de contacto de la entidad.
+
+Para activarla:
+
+1. Aplica `20261223120000_firma_entidad.sql` (para guardar la firma).
+2. Despliega la función: `supabase functions deploy enviar-oficio --project-ref <ref>` (usa los mismos secretos SMTP de `send-email`).
+3. Opcional: `supabase secrets set URL_APLICACION=https://<dominio> ORIGENES_PERMITIDOS=https://<dominio>` para el botón "Ver el caso" del correo y para aceptar llamadas solo desde la app.
+
+Mientras la función no esté desplegada, la respuesta y el PDF se guardan igual y el correo sale con `send-email`, con el enlace al PDF en vez del adjunto.
 
 ## Pendiente
 

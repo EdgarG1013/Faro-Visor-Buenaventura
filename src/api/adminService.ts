@@ -10,7 +10,7 @@ import { subirArchivo } from './adjuntoService'
 
 /** Caso para la administración: reporte con su autor y su entidad. */
 export interface CasoAdmin extends ReporteConDetalle {
-  usuario: Pick<Usuario, 'nombre' | 'apellido' | 'correo' | 'telefono'> | null
+  usuario: Pick<Usuario, 'nombre' | 'apellido' | 'correo' | 'telefono' | 'direccion'> | null
 }
 
 const NO_ELIMINADO = 'eliminado.is.null,eliminado.eq.false'
@@ -18,7 +18,7 @@ const NO_ELIMINADO = 'eliminado.is.null,eliminado.eq.false'
 export async function listarCasos(): Promise<CasoAdmin[]> {
   const { data, error } = await cliente()
     .from('reporte')
-    .select('*, entidad:id_entidad_asignada(nombre_entidad), calificacion(*), usuario:id_usuario(nombre, apellido, correo, telefono)')
+    .select('*, entidad:id_entidad_asignada(nombre_entidad), calificacion(*), usuario:id_usuario(nombre, apellido, correo, telefono, direccion)')
     .or(NO_ELIMINADO)
     .order('fecha_creacion', { ascending: false })
   if (error) throw error
@@ -28,7 +28,7 @@ export async function listarCasos(): Promise<CasoAdmin[]> {
 export async function obtenerCaso(id: number): Promise<CasoAdmin | null> {
   const { data, error } = await cliente()
     .from('reporte')
-    .select('*, entidad:id_entidad_asignada(nombre_entidad), calificacion(*), usuario:id_usuario(nombre, apellido, correo, telefono)')
+    .select('*, entidad:id_entidad_asignada(nombre_entidad), calificacion(*), usuario:id_usuario(nombre, apellido, correo, telefono, direccion)')
     .eq('id_reporte', id)
     .maybeSingle()
   if (error) throw error

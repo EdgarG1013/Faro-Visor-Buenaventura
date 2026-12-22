@@ -1,17 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { toast } from 'sonner'
-import { AlertCircle, Calendar, FileQuestion, FileText, History, Image as ImageIcon, LoaderCircle, Mail, MapPin, MessageSquare, MessageSquareReply, Phone, Send, ShieldCheck, StickyNote, UserRound } from 'lucide-react'
-import { useSesion } from '@/hooks/useSesion'
+import { AlertCircle, Calendar, FileQuestion, FileText, History, Image as ImageIcon, Mail, MapPin, MessageSquare, MessageSquareReply, Phone, ShieldCheck, StickyNote, UserRound } from 'lucide-react'
 import { useConsulta } from '@/hooks/useConsulta'
 import { useSeo } from '@/hooks/useSeo'
-import { obtenerCaso, type CasoAdmin } from '@/api/adminService'
-import { ESTADOS_ENTIDAD, responderCaso } from '@/api/entidadService'
+import { obtenerCaso } from '@/api/adminService'
 import { listarHistorial, listarRespuestas } from '@/api/reporteService'
 import { listarAdjuntos } from '@/api/adjuntoService'
-import { mensajeDeError } from '@/api/authService'
-import type { EstadoReporte } from '@/types/database'
-import { ESTILO_ESTADO } from '@/constants/estados'
 import { categoriaPorValor } from '@/lib/clasificarReporte'
 import { evidenciasDe } from '@/lib/evidencias'
 import { prepararHistorial } from '@/lib/historial'
@@ -23,14 +16,12 @@ import { LineaEstados } from '@/components/comunes/LineaEstados'
 import { MapaPuntos } from '@/components/mapa/MapaPuntos'
 import { GaleriaEvidencias } from '@/components/ciudadano/GaleriaEvidencias'
 import { HistorialReporte } from '@/components/ciudadano/HistorialReporte'
-import { SubidaEvidencias } from '@/components/ciudadano/SubidaEvidencias'
 import { Dato, ListaRespuestas } from '@/components/reporte/PiezasDetalle'
 import { EstadoVacio, ErrorCarga, Esqueleto } from '@/components/panel/EstadoVacio'
 import { useEntidad } from '@/components/entidad/contexto'
 
 const PESTANAS = ['detalles', 'respuestas', 'historial'] as const
 type IdPestana = (typeof PESTANAS)[number]
-const claseCampo = 'w-full rounded-xl border border-linea bg-white px-3.5 text-base focus-visible:border-marea'
 
 export function DetalleCasoEntidad() {
   const { id } = useParams()
@@ -72,13 +63,6 @@ export function DetalleCasoEntidad() {
   const categoria = categoriaPorValor(c.categoria)
   const evidencias = evidenciasDe(c, adjuntos.datos ?? [])
   const ciudadano = c.usuario ? [c.usuario.nombre, c.usuario.apellido].filter(Boolean).join(' ') : null
-  const alResponder = () => {
-    void caso.recargar()
-    void respuestas.recargar()
-    void historial.recargar()
-    setParametros({ pestana: 'respuestas' }, { replace: true })
-  }
-
   return (
     <div className="mx-auto max-w-6xl">
       <Link to="/panel/entidad/casos" className="hidden text-sm font-semibold text-pacifico-700 hover:underline md:inline-block">
@@ -90,11 +74,10 @@ export function DetalleCasoEntidad() {
         <InsigniaPrioridad prioridad={c.prioridad} />
         <span className="inline-flex items-center rounded-full border border-linea bg-white px-2.5 py-0.5 text-sm font-semibold text-pizarra">#{numeroCaso(c.id_reporte)}</span>
       </div>
-      {/* En el celular el formulario queda al final: atajo para llegar */}
-      <a href="#responder" className={botonClases('marea', 'mt-4 w-full lg:hidden')}>
+      <Link to={`/panel/entidad/respuestas/${c.id_reporte}`} className={botonClases('marea', 'mt-4 w-full lg:hidden')}>
         <MessageSquareReply className="size-5" aria-hidden />
         Responder al ciudadano
-      </a>
+      </Link>
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="min-w-0">
@@ -169,7 +152,17 @@ export function DetalleCasoEntidad() {
         </div>
 
         <div className="min-w-0 space-y-5">
-          <ResponderCaso key={`${c.estado}-${respuestas.datos?.length ?? 0}`} caso={c} alResponder={alResponder} />
+          <section className="rounded-xl border border-marea/25 bg-white p-5">
+            <h2 className="flex items-center gap-2 font-semibold">
+              <MessageSquareReply className="size-5 text-pacifico-700" strokeWidth={1.9} aria-hidden />
+              Responder al ciudadano
+            </h2>
+            <p className="mt-1.5 text-sm text-pizarra">Escribe un oficio institucional en PDF (le llega por correo con tu firma) o un mensaje simple, y actualiza el estado.</p>
+            <Link to={`/panel/entidad/respuestas/${c.id_reporte}`} className={botonClases('marea', 'mt-4 w-full')}>
+              <MessageSquareReply className="size-4" aria-hidden />
+              Responder
+            </Link>
+          </section>
 
           <section className="rounded-xl border border-linea bg-white p-5">
             <h2 className="flex items-center gap-2 font-semibold">
@@ -213,97 +206,5 @@ export function DetalleCasoEntidad() {
         </div>
       </div>
     </div>
-  )
-}
-
-/** Respuesta al ciudadano con cambio de estado y archivos (el diálogo "Responder" del panel anterior). */
-function ResponderCaso({ caso, alResponder }: { caso: CasoAdmin; alResponder: () => void }) {
-  const { usuario } = useSesion()
-  const entidad = useEntidad()
-  const [parametros] = useSearchParams()
-  const campo = useRef<HTMLTextAreaElement>(null)
-  const [mensaje, setMensaje] = useState('')
-  const [estado, setEstado] = useState<EstadoReporte>(caso.estado)
-  const [archivos, setArchivos] = useState<File[]>([])
-  const [error, setError] = useState('')
-  const [enviando, setEnviando] = useState(false)
-  const aprobado = caso.estado === 'cerrado y aprobado'
-  const opciones = [...new Set<EstadoReporte>([caso.estado, ...ESTADOS_ENTIDAD])]
-
-  // Desde "Por responder": el formulario se abre listo para escribir
-  const abrirListo = parametros.get('responder') === '1'
-  useEffect(() => {
-    if (!abrirListo || !campo.current) return
-    campo.current.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-    campo.current.focus({ preventScroll: true })
-  }, [abrirListo])
-
-  const enviar = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!mensaje.trim()) {
-      setError('Escribe la respuesta para el ciudadano.')
-      campo.current?.focus()
-      return
-    }
-    setError('')
-    setEnviando(true)
-    try {
-      const { archivosFallidos } = await responderCaso(caso.id_reporte, usuario!.id, entidad.nombre_entidad ?? 'La entidad responsable', { mensaje: mensaje.trim(), nuevoEstado: estado, archivos })
-      toast.success('Respuesta enviada', {
-        description: estado !== caso.estado ? `El caso pasó a "${ESTILO_ESTADO[estado].etiqueta}". Se avisó al ciudadano.` : 'Se avisó al ciudadano por notificación y correo.',
-      })
-      if (archivosFallidos) toast.warning(archivosFallidos === 1 ? 'Un archivo no se pudo subir' : `${archivosFallidos} archivos no se pudieron subir`, { description: 'La respuesta se envió sin ellos.' })
-      alResponder()
-    } catch (err) {
-      toast.error('No pudimos enviar la respuesta', { description: mensajeDeError(err) })
-    } finally {
-      setEnviando(false)
-    }
-  }
-
-  return (
-    <form id="responder" onSubmit={enviar} noValidate className="scroll-mt-20 space-y-4 rounded-xl border border-marea/25 bg-white p-5">
-      <h2 className="flex items-center gap-2 font-semibold">
-        <MessageSquareReply className="size-5 text-pacifico-700" strokeWidth={1.9} aria-hidden />
-        Responder al ciudadano
-      </h2>
-      <div>
-        <label htmlFor="mensaje-respuesta" className="block text-sm font-semibold">Mensaje</label>
-        <textarea
-          id="mensaje-respuesta"
-          ref={campo}
-          rows={5}
-          value={mensaje}
-          onChange={(e) => setMensaje(e.target.value)}
-          maxLength={2000}
-          aria-invalid={!!error}
-          aria-describedby={error ? 'error-respuesta' : undefined}
-          placeholder="Ej.: Programamos la reparación para el jueves. La cuadrilla llegará en la mañana."
-          className={`${claseCampo} mt-1.5 py-2.5`}
-        />
-        {error && <p id="error-respuesta" className="mt-1.5 text-sm font-semibold text-senal-700">{error}</p>}
-      </div>
-      <label className="block text-sm font-semibold">
-        Estado del caso
-        <select value={estado} onChange={(e) => setEstado(e.target.value as EstadoReporte)} disabled={aprobado} className={`${claseCampo} mt-1.5 h-11 font-normal disabled:bg-niebla`}>
-          {opciones.map((v) => (
-            <option key={v} value={v}>{v === caso.estado ? `${ESTILO_ESTADO[v].etiqueta} (sin cambio)` : ESTILO_ESTADO[v].etiqueta}</option>
-          ))}
-        </select>
-      </label>
-      {aprobado ? (
-        <p className="-mt-2 text-xs text-pizarra">El ciudadano aprobó el cierre; ya no se puede cambiar el estado.</p>
-      ) : estado === 'cerrado' && caso.estado !== 'cerrado' ? (
-        <p className="-mt-2 text-xs text-pizarra">Al cerrarlo, el ciudadano podrá aprobar la solución o pedir que se reabra.</p>
-      ) : null}
-      <div>
-        <p className="mb-1.5 text-sm font-semibold">Archivos (opcional)</p>
-        <SubidaEvidencias archivos={archivos} alCambiar={setArchivos} />
-      </div>
-      <button type="submit" disabled={enviando} className={botonClases('marea', 'w-full')}>
-        {enviando ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Send className="size-4" aria-hidden />}
-        {enviando ? 'Enviando…' : 'Enviar respuesta'}
-      </button>
-    </form>
   )
 }

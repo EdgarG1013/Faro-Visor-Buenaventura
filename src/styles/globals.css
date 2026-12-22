@@ -94,6 +94,16 @@
   line-height: 1.65;
 }
 
+/* Editor de texto (TipTap): marcador de posición del primer párrafo vacío */
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--color-pizarra);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
 /* Entrada de las ventanas emergentes (en el celular suben desde abajo) */
 @keyframes ventana-entrada {
   from {

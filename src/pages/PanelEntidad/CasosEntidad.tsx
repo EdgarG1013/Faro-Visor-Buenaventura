@@ -134,7 +134,7 @@ export function CasosEntidad() {
                     <td className="px-4 py-3 whitespace-nowrap"><InsigniaPrioridad prioridad={c.prioridad} className="text-xs" /></td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {c.esperaRespuesta ? (
-                        <Link to={`/panel/entidad/casos/${c.id_reporte}?responder=1`} className="font-semibold text-amber-800 hover:underline">
+                        <Link to={`/panel/entidad/respuestas/${c.id_reporte}`} className="font-semibold text-amber-800 hover:underline">
                           {c.ultima?.deCiudadano ? 'El ciudadano escribió' : 'Por responder'}
                         </Link>
                       ) : (

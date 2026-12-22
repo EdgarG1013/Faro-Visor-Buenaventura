@@ -116,6 +116,9 @@ Mismo layout (`components/entidad/navegacion.ts`): Inicio, Casos, Respuestas y M
 - **Responder es la acción principal del detalle:** el formulario va primero en la columna lateral; en el celular, un botón "Responder al ciudadano" bajo el título lleva a él. Desde "Por responder" el campo de mensaje se abre con el foco puesto (`?responder=1`).
 - **"Por responder"** se marca con texto (`Sin respuesta de tu entidad`, `El ciudadano escribió y espera respuesta`), nunca solo con color.
 - **La nota de la administración** va en un recuadro `haz-50` al inicio de los detalles.
+- **Responder** (`/panel/entidad/respuestas/:id`) sigue el orden del panel anterior: información del ciudadano (tres recuadros `niebla`), descripción con etiquetas, evidencias, respuestas anteriores, la respuesta y el estado. Las acciones (Vista previa, Enviar) van en una barra fija abajo.
+- **Oficio institucional:** se edita sobre una hoja blanca (máx. 52 rem, sombra suave) apoyada en un fondo `niebla`, con la misma estructura del PDF: membrete (logo de Faro Visor y foto de perfil de la entidad), raya `marea` de 2 px, lugar y fecha a la derecha, radicado en mono, destinatario, asunto y referencia en negrita, cuerpo con editor (negrita, cursiva, subrayado, listas, enlaces), despedida y firma. Los campos de la hoja no tienen borde hasta pasar el cursor o enfocarlos. El PDF (A4, Red Hat Text 10,5 pt, márgenes de 64 pt) repite esa estructura con pie de caso y página.
+- **Firma:** ventana con nombre, cargo e imagen dibujada (lienzo con renglón) o subida; se puede guardar para los próximos oficios.
 
 ## Motion
 

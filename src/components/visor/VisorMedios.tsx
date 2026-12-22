@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { ChevronLeft, ChevronRight, Download, ExternalLink, FileText, LoaderCircle, X, ZoomIn, ZoomOut } from 'lucide-react'
-import { ETIQUETA_MEDIO, nombreArchivo, tipoDeMedio, urlDescarga } from '@/lib/medios'
+import { ETIQUETA_MEDIO, nombreArchivo, tipoDeMedio, urlDescarga, type TipoMedio } from '@/lib/medios'
 import type { TipoAdjunto } from '@/types/database'
 import { cn } from '@/lib/utils'
 
@@ -10,6 +10,8 @@ const VisorPdf = lazy(() => import('./VisorPdf'))
 export interface ElementoVisor {
   url: string
   tipo?: TipoAdjunto | null
+  /** Fuerza el tipo cuando la URL no lo dice (p. ej. un PDF recién generado, `blob:`). */
+  medio?: TipoMedio
   /** Texto alternativo o nombre a mostrar. */
   titulo?: string
 }
@@ -36,7 +38,7 @@ export function VisorMedios({ elementos, indice, alCambiar }: VisorMediosProps) 
 
   const abierto = indice !== null && elementos[indice] !== undefined
   const actual = abierto ? elementos[indice] : null
-  const tipo = actual ? tipoDeMedio(actual.url, actual.tipo) : 'otro'
+  const tipo = actual ? (actual.medio ?? tipoDeMedio(actual.url, actual.tipo)) : 'otro'
   const nombre = actual ? actual.titulo || nombreArchivo(actual.url) : ''
   const hayVarios = elementos.length > 1
 

@@ -139,7 +139,12 @@ export const router = createBrowserRouter([
         handle: panel('Caso', { atras: '/panel/entidad/casos', h1Propio: true }),
         lazy: pagina(() => import('./pages/PanelEntidad/DetalleCasoEntidad').then((m) => ({ Component: m.DetalleCasoEntidad }))),
       },
-      { path: 'respuestas', handle: panel('Respuestas'), lazy: pagina(() => import('./pages/PanelEntidad/RespuestasEntidad').then((m) => ({ Component: m.RespuestasEntidad }))) },
+      { path: 'respuestas', handle: panel('Respuestas', { h1Propio: true }), lazy: pagina(() => import('./pages/PanelEntidad/RespuestasEntidad').then((m) => ({ Component: m.RespuestasEntidad }))) },
+      {
+        path: 'respuestas/:id',
+        handle: panel('Responder', { atras: '/panel/entidad/respuestas', sinPestanas: true, h1Propio: true }),
+        lazy: pagina(() => import('./pages/PanelEntidad/ResponderCaso').then((m) => ({ Component: m.ResponderCaso }))),
+      },
       { path: 'mapa', handle: panel('Mapa', { pantallaCompleta: true, h1Propio: true }), lazy: pagina(() => import('./pages/PanelEntidad/MapaEntidad').then((m) => ({ Component: m.MapaEntidad }))) },
       { path: 'estadisticas', handle: panel('Estadísticas'), lazy: pagina(() => import('./pages/PanelEntidad/EstadisticasEntidad').then((m) => ({ Component: m.EstadisticasEntidad }))) },
       { path: 'notificaciones', handle: panel('Notificaciones'), lazy: pagina(() => import('./pages/PanelCiudadano/Notificaciones').then((m) => ({ Component: m.Notificaciones }))) },

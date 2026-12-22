@@ -237,7 +237,8 @@ por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
 - [x] Respuestas: por responder (sin respuesta o el ciudadano escribió último), respondidos y todos
 - [x] Detalle con formulario de respuesta (mensaje, estado en revisión, en proceso o cerrado, archivos en `adjunto_respuesta`), nota de la administración, datos del ciudadano; avisa por notificación y correo (`entity_response`) y registra el cambio de estado en la auditoría
 - [x] Cuenta sin entidad vinculada o entidad desactivada: aviso en lugar del panel
-- [ ] Probar con una cuenta real de entidad
+- [x] Respuestas con la interfaz del panel anterior (lista con filtro y "Responder"; vista completa por secciones) y oficio institucional en PDF: editor, campos llenados desde el caso, firma dibujada o subida, vista previa y envío por correo con el PDF adjunto (`enviar-oficio`)
+- [ ] Probar con una cuenta real de entidad (y desplegar `enviar-oficio`)
 - **Decisiones:** solo se muestran los casos asignados (`id_entidad_asignada`). El panel anterior también filtraba por `categorias_asignadas`, pero comparaba ids (`vias_mal_estado`) con nombres (`Vías en Mal Estado`) y nunca coincidía. Los mensajes con formato HTML de la plataforma anterior se muestran saneados (`lib/html.ts`); los nuevos son texto plano.
 
 ### Fase 5: Panel de administración
