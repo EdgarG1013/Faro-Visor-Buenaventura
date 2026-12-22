@@ -61,7 +61,7 @@ El trabajo avanza por fases; el detalle, el diagnóstico del proyecto anterior y
 | :-: | :-- | :-: |
 | 0 | Base del proyecto, identidad visual y landing | ✅ |
 | 1 | Datos y sesión: servicios por dominio, tipos de Supabase, rutas protegidas por rol | 🟡 |
-| 2 | Autenticación completa (falta la página para crear contraseña nueva) | 🟡 |
+| 2 | Autenticación completa (registro, Google, recuperación y contraseña nueva) | ✅ |
 | 3 | Panel ciudadano (pendiente de prueba con datos reales) | 🟡 |
 | 4 | Panel de entidad (pendiente de prueba con una cuenta real) | 🟡 |
 | 5 | Panel de administración y superadministración (pendiente de prueba con cuentas reales) | 🟡 |
@@ -139,6 +139,15 @@ La aplicación queda en `http://localhost:3000`. Completa el archivo `.env` con 
 | `VITE_SUPABASE_ANON_KEY` | Clave anónima (pública) del proyecto; la seguridad depende de las políticas RLS |
 
 Sin estas variables, la landing usa fotos y testimonios de ejemplo (marcados como tales) y los formularios de acceso muestran un aviso de configuración.
+
+### Despliegue (Vercel)
+
+`vercel.json` envía todas las rutas a `index.html` (la app maneja sus rutas; sin esto, los enlaces de los correos y el regreso de Google dan 404) y cachea los archivos de `assets/`. En Vercel solo hacen falta las variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+
+En Supabase → Authentication → URL Configuration:
+
+- **Site URL:** `https://faro-visor-buenaventura.vercel.app`
+- **Redirect URLs:** `https://faro-visor-buenaventura.vercel.app/**` y `http://localhost:3000/**` (si una dirección no está en la lista, Supabase devuelve al Site URL; por eso desde localhost terminaba en producción).
 
 ### Comandos
 
