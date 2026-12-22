@@ -8,7 +8,6 @@ const ENLACES = [
   { href: '/#como-funciona', texto: 'Cómo funciona' },
   { href: '/#categorias', texto: 'Qué reportar' },
   { href: '/#por-que', texto: 'Por qué Faro Visor' },
-  { href: '/#entidades', texto: 'Entidades' },
   { href: '/#preguntas', texto: 'Preguntas' },
 ]
 

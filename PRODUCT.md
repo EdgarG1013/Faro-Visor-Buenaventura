@@ -25,7 +25,7 @@ Habla como un vecino que sabe cómo funciona la ciudad: frases cortas, verbos co
 ## Anti-references
 
 - **App de quejas agresiva**: nada de rojos dominantes, alarmas, tono de denuncia ni confrontación con las entidades. El rojo del logo es un acento mínimo.
-- **Clon de Buenaventura Reporta** (buenaventura-reporta.tech, proyecto hermano): el contenido puede coincidir, pero la apariencia debe distinguirse claramente (no fotografía a sangre en el hero, no pasos 1-2-3-4 en fila con círculos azules, no banda CTA azul plana).
+- **Clon de Buenaventura Reporta** (buenaventura-reporta.tech, proyecto hermano): el contenido puede coincidir, pero la apariencia debe distinguirse claramente (no pasos 1-2-3-4 en fila con círculos azules, no banda CTA azul plana). El hero sí usa fotos de Buenaventura (pedido expreso), pero oscurecidas bajo la capa azul noche y con el faro y el mapa real como protagonistas, nunca como foto brillante a sangre.
 - **Plantilla SaaS**: tarjetas idénticas con ícono, degradados decorativos, cifras infladas o sin respaldo, tono de startup.
 - Además, evitar el portal gubernamental genérico (gris, banners de propaganda, burocracia).
 

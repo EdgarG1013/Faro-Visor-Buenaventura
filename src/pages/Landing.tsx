@@ -6,14 +6,13 @@ import { SeccionCategorias } from '@/components/landing/SeccionCategorias'
 import { SeccionPorQue } from '@/components/landing/SeccionPorQue'
 import { SeccionSeguimiento } from '@/components/landing/SeccionSeguimiento'
 import { SeccionTestimonios } from '@/components/landing/SeccionTestimonios'
-import { SeccionEntidades } from '@/components/landing/SeccionEntidades'
 import { SeccionPreguntasFrecuentes } from '@/components/landing/SeccionPreguntasFrecuentes'
 import { useSeo } from '@/hooks/useSeo'
 
 /**
  * Landing pública. Conserva el contenido de la versión anterior (hero, cómo
  * funciona, tipos de reporte, por qué existe, proceso y testimonios) con el
- * nuevo diseño de marca, y suma entidades y preguntas frecuentes.
+ * nuevo diseño de marca, y suma preguntas frecuentes.
  */
 export function Landing() {
   useSeo()
@@ -31,7 +30,6 @@ export function Landing() {
         <SeccionPorQue />
         <SeccionSeguimiento />
         <SeccionTestimonios />
-        <SeccionEntidades />
         <SeccionPreguntasFrecuentes />
       </main>
       <PiePagina />

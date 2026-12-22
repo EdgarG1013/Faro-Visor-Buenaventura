@@ -232,6 +232,7 @@ por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
 
 - [ ] Verificación y asignación de reportes, gestión de entidades y usuarios, estadísticas
 - [ ] Solo superadmin: testimonios, imágenes, auditoría, permisos por panel (`permisos_paneles`)
+- [ ] Gestión de imágenes del hero (`configuracion_imagenes`, tipo `landing_hero`): subir a Storage, ordenar, activar o desactivar. La landing ya las lee (`useImagenesHero`); mientras no existan muestra las fotos libres por defecto
 
 ### Fase 6: Infraestructura
 

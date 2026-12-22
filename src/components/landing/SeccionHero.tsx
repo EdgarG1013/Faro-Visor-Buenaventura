@@ -1,11 +1,13 @@
 import { Link } from 'react-router'
 import { botonClases } from '@/components/ui/boton'
 import { MapaFaro } from './MapaFaro'
+import { FondoHero } from './FondoHero'
 
 export function SeccionHero() {
   return (
-    <section className="overflow-hidden bg-hondo text-white">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-14 pb-16 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:gap-10 lg:pt-20 lg:pb-24">
+    <section className="relative isolate overflow-hidden bg-hondo text-white">
+      <FondoHero />
+      <div className="mx-auto grid min-h-[calc(100svh-4.5rem)] max-w-7xl content-center items-center gap-10 px-4 pt-14 pb-16 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:gap-8 lg:py-20">
         <div className="max-w-xl">
           <p className="font-semibold text-haz">Sistema de seguimiento ciudadano de Buenaventura</p>
           <h1 className="titular mt-4">Que tu barrio se vea.</h1>
@@ -24,7 +26,8 @@ export function SeccionHero() {
           <p className="mt-5 text-sm text-white/70">Es gratis. Entra con tu correo o con tu cuenta de Google.</p>
         </div>
 
-        <MapaFaro className="-mx-2 sm:mx-0" />
+        {/* El mapa se agranda más allá de su columna y la pantalla lo recorta por la derecha */}
+        <MapaFaro claseLienzo="w-[135%] sm:w-[125%] lg:w-[150%] xl:w-[140%]" />
       </div>
     </section>
   )

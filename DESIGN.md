@@ -4,7 +4,11 @@ Sistema visual de Faro Visor Buenaventura, derivado de lo que ya está construid
 
 ## Visual Theme
 
-Noche en el puerto y una luz constante. El hero es azul profundo con el faro del logo barriendo un plano esquemático de la ciudad; el resto de la página es claro, ordenado y legible. Un solo momento memorable (el haz) y todo lo demás tranquilo.
+Noche en el puerto y una luz constante. El hero es azul profundo: detrás, fotos de Buenaventura que rotan con fundido bajo una capa azul noche (95% a la izquierda, 80% a la derecha); delante, el faro del logo desde la bahía barre el **mapa real de calles** de la ciudad (OpenStreetMap) y enciende reportes ubicados al azar sobre calles reales. El resto de la página es claro, ordenado y legible. Un solo momento memorable (el haz) y todo lo demás tranquilo.
+
+- **Fotos del hero:** se leen de `configuracion_imagenes` (tipo `landing_hero`, activas, por `orden`), la misma tabla que gestiona el superadministrador. Sin datos se usan 4 fotos libres de Wikimedia Commons (`src/assets/hero/`) con su crédito visible abajo a la derecha, obligatorio por licencia. No rotan con movimiento reducido ni con ahorro de datos.
+- **Tamaño del hero:** ocupa la pantalla completa bajo la barra (`min-h-[calc(100svh-4.5rem)]`) con el contenido centrado en vertical. El lienzo del mapa se agranda más allá de su columna (135-150% según el ancho) y la pantalla lo recorta por la derecha; los reportes solo caen en el 78% izquierdo del plano para que siempre queden a la vista.
+- **Mapa:** `src/assets/mapa/buenaventura-calles.svg` y `puntosMapa.ts`, generados una vez desde OpenStreetMap (ODbL); la atribución "© colaboradores de OpenStreetMap" va siempre visible bajo el mapa.
 
 - **Estrategia de color:** comprometida. El azul de marca cubre hero, "Por qué", entidades y pie de página; las secciones intermedias alternan blanco y niebla para dar ritmo.
 - **Referencia de tono:** cercano y claro, como un vecino que conoce la ciudad. Nunca alarma (ver anti-referencias en PRODUCT.md).
