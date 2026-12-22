@@ -29,7 +29,7 @@ const PREGUNTAS = [
 
 export function SeccionPreguntasFrecuentes() {
   return (
-    <section id="preguntas" className="mx-auto max-w-3xl px-4 pb-24 sm:px-6">
+    <section id="preguntas" className="mx-auto max-w-3xl px-4 pb-24 sm:px-6 mt-20">
       <h2 className="subtitular">Preguntas frecuentes</h2>
       <div className="mt-8 border-b border-linea">
         {PREGUNTAS.map(({ pregunta, respuesta }) => (

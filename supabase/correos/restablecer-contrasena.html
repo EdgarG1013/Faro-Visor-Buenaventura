@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Crea una contraseña nueva para Faro Visor</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; padding:0; -webkit-text-size-adjust:100%; }
+  a { color:#013A6F; }
+  @media (max-width: 620px) {
+    .contenedor { width:100% !important; }
+    .relleno { padding-left:24px !important; padding-right:24px !important; }
+    .titulo { font-size:24px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#EEF4F8">
+<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all">Recibimos una solicitud para cambiar tu contraseña.&nbsp;&#847;&nbsp;&#847;&nbsp;&#847;&nbsp;&#847;&nbsp;&#847;&nbsp;&#847;&nbsp;&#847;&nbsp;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EEF4F8" style="background:#EEF4F8">
+  <tr><td align="center" style="padding:32px 12px">
+    <table role="presentation" class="contenedor" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;font-family:'Red Hat Text', 'Segoe UI', Helvetica, Arial, sans-serif">
+      <tr><td class="relleno" bgcolor="#061B33" style="background:#061B33;border-radius:16px 16px 0 0;padding:28px 40px"><img src="{{ .SiteURL }}/correo/logo-faro-visor.png" width="171" height="80" alt="Faro Visor Buenaventura" style="display:block;border:0;outline:none;width:171px;height:80px"></td></tr>
+      <tr><td bgcolor="#FEBC37" style="background:#FEBC37;height:4px;font-size:0;line-height:0">&nbsp;</td></tr>
+      <tr><td class="relleno" bgcolor="#ffffff" style="background:#ffffff;padding:36px 40px 28px">
+        <p style="margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#03788A">Seguridad de tu cuenta</p>
+        <h1 class="titulo" style="margin:0 0 20px;font-family:'Red Hat Display', 'Red Hat Text', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:28px;line-height:1.2;font-weight:800;color:#013A6F">Crea una contraseña nueva</h1>
+        <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#1F2A37">Hola:</p><p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#1F2A37">Recibimos una solicitud para cambiar la contraseña de la cuenta <strong>{{ .Email }}</strong>. Si fuiste tú, usa este botón para elegir una nueva:</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px">
+  <tr><td align="center" bgcolor="#013A6F" style="border-radius:999px">
+    <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:14px 32px;font-family:'Red Hat Text', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;font-weight:700;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:999px">Crear contraseña nueva</a>
+  </td></tr>
+</table><p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5B6B7C">Si el botón no funciona, copia este enlace en tu navegador:</p>
+<p style="margin:0 0 24px;padding:12px 14px;background:#EEF4F8;border-radius:8px;font-size:13px;line-height:1.5;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#013A6F">{{ .ConfirmationURL }}</a></p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px">
+  <tr><td style="background:#FFF6E0;border-left:4px solid #FEBC37;border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.55;color:#5A4300"><strong>El enlace vence en 1 hora y sirve una sola vez.</strong> Si no lo pediste, ignora este correo: tu contraseña sigue igual y nadie puede cambiarla sin este enlace.</td></tr>
+</table>
+      </td></tr>
+      <tr><td class="relleno" bgcolor="#ffffff" style="background:#ffffff;border-top:1px solid #D5DEE7;border-radius:0 0 16px 16px;padding:22px 40px 26px">
+        <p style="margin:0 0 6px;font-size:14px;line-height:1.5;color:#1F2A37"><strong style="font-family:'Red Hat Display', 'Red Hat Text', 'Segoe UI', Helvetica, Arial, sans-serif">Faro Visor Buenaventura</strong> · Que tu barrio se vea.</p>
+        <p style="margin:0 0 10px;font-size:13px;line-height:1.5;color:#5B6B7C">Recibes este correo porque se pidió cambiar la contraseña de tu cuenta en Faro Visor.</p>
+        <p style="margin:0;font-size:12px;line-height:1.5;color:#5B6B7C"><a href="{{ .SiteURL }}" style="color:#013A6F;font-weight:700;text-decoration:none">{{ .SiteURL }}</a> · © 2026 Faro Visor Buenaventura</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

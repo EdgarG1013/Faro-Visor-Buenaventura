@@ -41,7 +41,9 @@ Es el cambio de marca y la reescritura de la antigua *Plataforma de Reporte y At
 
 - **Sitio público:** landing con el faro iluminando el mapa real de Buenaventura, fotos de la ciudad gestionables por el superadministrador, tipos de reporte, proceso de seguimiento, testimonios y preguntas frecuentes.
 - **Autenticación:** registro, inicio de sesión (también con Google) y recuperación de contraseña con Supabase Auth.
-- **En migración:** paneles de ciudadano, entidad responsable, administrador y superadministrador (ver [estado de la migración](#estado-de-la-migración)).
+- **Panel ciudadano:** inicio, mis reportes, nuevo reporte con mapa y evidencias, detalle con seguimiento, calificación y reapertura, mapa de la ciudad, notificaciones en tiempo real y perfil. Barra lateral contraíble en pantallas medianas y grandes, y pestañas inferiores estilo Android en el celular.
+- **Panel de administración:** inicio, gestión y detalle de casos (estado, prioridad, entidad y notas con aviso automático), mapa y estadísticas. El superadministrador suma usuarios (con la ficha de cada cuenta), entidades, administradores, testimonios, imágenes de la portada y auditoría de cambios y accesos con IP. En el celular, pestañas para lo principal y un cajón "Más" con todas las secciones.
+- **Panel de la entidad responsable:** inicio con sus casos y lo que falta por responder, gestión de casos, mapa y estadísticas. Responde con un oficio institucional en PDF (membrete, datos del ciudadano llenados desde el caso y firma del responsable) que le llega al ciudadano por correo, o con un mensaje simple.
 
 ## Proyectos relacionados
 
@@ -58,11 +60,11 @@ El trabajo avanza por fases; el detalle, el diagnóstico del proyecto anterior y
 | Fase | Alcance | Estado |
 | :-: | :-- | :-: |
 | 0 | Base del proyecto, identidad visual y landing | ✅ |
-| 1 | Datos y sesión: servicios por dominio, tipos de Supabase, rutas protegidas por rol | ⏳ |
+| 1 | Datos y sesión: servicios por dominio, tipos de Supabase, rutas protegidas por rol | 🟡 |
 | 2 | Autenticación completa (falta la página para crear contraseña nueva) | 🟡 |
-| 3 | Panel ciudadano | ⏳ |
-| 4 | Panel de entidad | ⏳ |
-| 5 | Panel de administración y superadministración | ⏳ |
+| 3 | Panel ciudadano (pendiente de prueba con datos reales) | 🟡 |
+| 4 | Panel de entidad (pendiente de prueba con una cuenta real) | 🟡 |
+| 5 | Panel de administración y superadministración (pendiente de prueba con cuentas reales) | 🟡 |
 | 6 | Infraestructura: Edge Functions, correos, PWA | ⏳ |
 
 ## Integrantes
@@ -105,6 +107,8 @@ El logo viene en cuatro variantes (color, negativo, blanco y azul) y tres format
 | React Router 8 | Enrutamiento con carga diferida de páginas |
 | Tailwind CSS 4 | Estilos y tokens de marca |
 | Supabase JS | Autenticación, base de datos Postgres y Storage |
+| Leaflet + React Leaflet | Mapas del panel (teselas de OpenStreetMap) |
+| Sonner | Avisos emergentes del panel |
 | lucide-react | Íconos |
 | OpenStreetMap | Datos del mapa de calles de Buenaventura |
 
@@ -159,7 +163,13 @@ src/
 ├── pages/        una página por ruta
 ├── styles/       tokens de marca y escala tipográfica (globals.css)
 └── routes.tsx    rutas con carga diferida
+supabase/
+├── migrations/   limpieza del esquema, auditoría y políticas RLS (sin aplicar aún)
+├── pruebas/      pruebas de las políticas en un PostgreSQL local
+└── diagnostico.sql  consultas de solo lectura para revisar la base
 ```
+
+Antes del relanzamiento hay que aplicar las migraciones: ver [`docs/BASE-DE-DATOS.md`](docs/BASE-DE-DATOS.md).
 
 ## Créditos
 

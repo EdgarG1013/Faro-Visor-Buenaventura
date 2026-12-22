@@ -25,19 +25,21 @@ export interface Categoria {
   nombre: string
   descripcion: string
   icono: LucideIcon
+  /** Color del marcador en el mapa (los mismos de la plataforma anterior). */
+  color: string
 }
 
 export const CATEGORIAS: Categoria[] = [
-  { id: 'luminarias_dañadas', principal: true, valor: 'Luminarias Dañadas', nombre: 'Luminarias dañadas', descripcion: 'Postes de luz apagados, intermitentes o caídos.', icono: Lightbulb },
-  { id: 'vias_mal_estado', principal: true, valor: 'Vías en Mal Estado', nombre: 'Vías en mal estado', descripcion: 'Huecos, pavimento roto y andenes peligrosos.', icono: Construction },
-  { id: 'basura_no_recogida', principal: true, valor: 'Basura No Recogida', nombre: 'Basura no recogida', descripcion: 'Residuos acumulados o días sin recolección.', icono: Trash2 },
-  { id: 'alcantarillado_drenaje', principal: true, valor: 'Alcantarillado / Drenaje', nombre: 'Alcantarillado y drenaje', descripcion: 'Alcantarillas tapadas, aguas negras y encharcamientos.', icono: Waves },
-  { id: 'servicios_publicos', principal: true, valor: 'Servicios Públicos', nombre: 'Servicios públicos', descripcion: 'Cortes de agua, luz, gas o telecomunicaciones.', icono: Droplets },
-  { id: 'espacio_publico', valor: 'Espacio Público', nombre: 'Espacio público', descripcion: 'Parques, plazas y zonas verdes descuidadas.', icono: Trees },
-  { id: 'seguridad_ciudadana', valor: 'Seguridad Ciudadana', nombre: 'Seguridad ciudadana', descripcion: 'Problemas de convivencia y puntos inseguros.', icono: ShieldAlert },
-  { id: 'transporte_publico', valor: 'Transporte Público', nombre: 'Transporte público', descripcion: 'Rutas, paraderos y terminales en mal estado.', icono: Bus },
-  { id: 'salud_publica', valor: 'Salud Pública', nombre: 'Salud pública', descripcion: 'Focos de plagas, aguas estancadas y riesgos sanitarios.', icono: HeartPulse },
-  { id: 'otros_problemas', principal: true, valor: 'Otros Problemas', nombre: 'Otros problemas', descripcion: '¿No encaja en ninguna? Repórtalo igual y lo clasificamos.', icono: CircleHelp },
+  { id: 'luminarias_dañadas', principal: true, valor: 'Luminarias Dañadas', nombre: 'Luminarias dañadas', descripcion: 'Postes de luz apagados, intermitentes o caídos.', icono: Lightbulb, color: '#fbbf24' },
+  { id: 'vias_mal_estado', principal: true, valor: 'Vías en Mal Estado', nombre: 'Vías en mal estado', descripcion: 'Huecos, pavimento roto y andenes peligrosos.', icono: Construction, color: '#f97316' },
+  { id: 'basura_no_recogida', principal: true, valor: 'Basura No Recogida', nombre: 'Basura no recogida', descripcion: 'Residuos acumulados o días sin recolección.', icono: Trash2, color: '#22c55e' },
+  { id: 'alcantarillado_drenaje', principal: true, valor: 'Alcantarillado / Drenaje', nombre: 'Alcantarillado y drenaje', descripcion: 'Alcantarillas tapadas, aguas negras y encharcamientos.', icono: Waves, color: '#3b82f6' },
+  { id: 'servicios_publicos', principal: true, valor: 'Servicios Públicos', nombre: 'Servicios públicos', descripcion: 'Cortes de agua, luz, gas o telecomunicaciones.', icono: Droplets, color: '#ef4444' },
+  { id: 'espacio_publico', valor: 'Espacio Público', nombre: 'Espacio público', descripcion: 'Parques, plazas y zonas verdes descuidadas.', icono: Trees, color: '#6b7280' },
+  { id: 'seguridad_ciudadana', valor: 'Seguridad Ciudadana', nombre: 'Seguridad ciudadana', descripcion: 'Problemas de convivencia y puntos inseguros.', icono: ShieldAlert, color: '#6b7280' },
+  { id: 'transporte_publico', valor: 'Transporte Público', nombre: 'Transporte público', descripcion: 'Rutas, paraderos y terminales en mal estado.', icono: Bus, color: '#6b7280' },
+  { id: 'salud_publica', valor: 'Salud Pública', nombre: 'Salud pública', descripcion: 'Focos de plagas, aguas estancadas y riesgos sanitarios.', icono: HeartPulse, color: '#6b7280' },
+  { id: 'otros_problemas', principal: true, valor: 'Otros Problemas', nombre: 'Otros problemas', descripcion: '¿No encaja en ninguna? Repórtalo igual y lo clasificamos.', icono: CircleHelp, color: '#6b7280' },
 ]
 
 /** Estados de un reporte, en orden. Coinciden con el CHECK de `reporte.estado`. */

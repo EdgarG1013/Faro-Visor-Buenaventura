@@ -3,11 +3,13 @@ import { Bell, Check } from 'lucide-react'
 import { ESTADOS } from '@/constants/reportes'
 import { botonClases } from '@/components/ui/boton'
 import { cn } from '@/lib/utils'
+import { useDestinoReportar } from '@/hooks/useDestinoReportar'
 
 /** Posición del reporte de ejemplo dentro de la lista de estados. */
 const ESTADO_ACTUAL = 2
 
 export function SeccionSeguimiento() {
+  const destinoReportar = useDestinoReportar()
   return (
     <section id="proceso" className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:py-28">
       <div className="max-w-lg">
@@ -20,7 +22,7 @@ export function SeccionSeguimiento() {
           <Bell className="mt-0.5 size-5 shrink-0 text-pacifico-700" aria-hidden />
           <span>Te avisamos en la plataforma y por correo cada vez que tu reporte cambia de estado.</span>
         </p>
-        <Link to="/registrarse" className={botonClases('marea', 'mt-8')}>
+        <Link to={destinoReportar} className={botonClases('marea', 'mt-8')}>
           Comienza a reportar ahora
         </Link>
       </div>
