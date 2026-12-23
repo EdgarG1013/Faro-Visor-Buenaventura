@@ -18,8 +18,8 @@ const LEGAL = [
 ]
 
 const EQUIPO = [
+  { href: 'https://www.linkedin.com/in/edgar-g1013/', nombre: 'Edgar García' },
   { href: 'https://www.linkedin.com/in/johnny-stanley-ortiz-mondrag%C3%B3n-18b21937a/', nombre: 'Johnny Ortiz' },
-  { href: 'https://www.linkedin.com/in/edgar-stiven-garcia-aragon-50646b378/', nombre: 'Edgar García' },
   { href: 'https://www.linkedin.com/in/farid-espa%C3%B1a-623b24301/', nombre: 'Farid España' },
 ]
 
