@@ -23,9 +23,12 @@ export function baseCorreo() {
 }
 
 export function transporte() {
+  const puerto = parseInt(Deno.env.get('SMTP_PORT') ?? '587')
   return createTransport({
     host: Deno.env.get('SMTP_HOST'),
-    port: parseInt(Deno.env.get('SMTP_PORT') ?? '587'),
+    port: puerto,
+    // 465 usa TLS desde el inicio (Gmail); 587 negocia STARTTLS
+    secure: puerto === 465,
     auth: { user: Deno.env.get('SMTP_USER'), pass: Deno.env.get('SMTP_PASS') },
   })
 }
