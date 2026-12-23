@@ -175,6 +175,8 @@ src/
 ├── pages/        una página por ruta
 ├── styles/       tokens de marca y escala tipográfica (globals.css)
 └── routes.tsx    rutas con carga diferida
+videos/
+└── como-funciona/  video de la sección "¿Cómo funciona?" (HyperFrames; el MP4 publicado está en public/video)
 supabase/
 ├── migrations/   limpieza del esquema, auditoría y políticas RLS (sin aplicar aún)
 ├── pruebas/      pruebas de las políticas en un PostgreSQL local

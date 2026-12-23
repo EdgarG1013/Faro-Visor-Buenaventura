@@ -44,6 +44,7 @@ import { Dato, ListaRespuestas } from '@/components/reporte/PiezasDetalle'
 import { evidenciasDe } from '@/lib/evidencias'
 import { EstadoVacio, ErrorCarga, Esqueleto } from '@/components/panel/EstadoVacio'
 import { SeccionConfirmaciones } from '@/components/reporte/ConfirmacionesComunidad'
+import { textoDeHtml } from '@/lib/html'
 
 const claseCampo = 'w-full rounded-xl border border-linea bg-white px-4 py-3 text-base placeholder:text-pizarra/80 focus-visible:border-marea'
 const PESTANAS_VALIDAS = ['detalles', 'respuestas', 'historial'] as const
@@ -340,7 +341,7 @@ function CierreCaso({ reporte, ultimaRespuesta, alTerminar }: { reporte: Reporte
           {ultimaRespuesta && (
             <div>
               <p className="font-semibold">Última respuesta</p>
-              <p className="mt-0.5 line-clamp-3 text-pizarra italic">“{ultimaRespuesta.mensaje}”</p>
+              <p className="mt-0.5 line-clamp-3 text-pizarra italic">“{textoDeHtml(ultimaRespuesta.mensaje ?? '')}”</p>
             </div>
           )}
         </div>
