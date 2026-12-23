@@ -22,6 +22,10 @@ export interface PuntoEnMapa {
   validaciones?: number
   /** Si se indica, la ventana del punto enlaza al detalle. */
   enlace?: string
+  /** Texto del enlace (por defecto, "Ver caso"). */
+  textoEnlace?: string
+  /** Estado de navegación del enlace (p. ej. a dónde volver tras iniciar sesión). */
+  estadoEnlace?: unknown
 }
 
 /** Encuadra los puntos solo cuando cambia el conjunto (no en cada render). */
@@ -95,8 +99,8 @@ function ContenidoPopup({ punto: p, alVerDetalles }: { punto: PuntoEnMapa; alVer
         </button>
       ) : (
         p.enlace && (
-          <Link to={p.enlace} className="mt-3 flex w-full items-center justify-center rounded-full bg-marea px-4 py-2 text-sm font-semibold !text-white hover:bg-marea-800">
-            Ver caso
+          <Link to={p.enlace} state={p.estadoEnlace} className="mt-3 flex w-full items-center justify-center rounded-full bg-marea px-4 py-2 text-center text-sm font-semibold !text-white hover:bg-marea-800">
+            {p.textoEnlace ?? 'Ver caso'}
           </Link>
         )
       )}

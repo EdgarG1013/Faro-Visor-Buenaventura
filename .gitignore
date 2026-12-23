@@ -23,8 +23,13 @@ dist-ssr
 *.sln
 *.sw?
 .claude
+videos
 
 # Variables de entorno
 .env
 .env.*
 !.env.example
+
+# HyperFrames: caché y renders locales (el video publicado está en public/video)
+videos/*/.hyperframes/
+videos/*/renders/

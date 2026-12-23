@@ -42,3 +42,9 @@ export function sanearHtml(html: string): string {
   copiar(doc.body.firstChild ?? doc.body, salida)
   return salida.innerHTML
 }
+
+/** Solo el texto de un mensaje con formato (para resúmenes de una línea). */
+export function textoDeHtml(texto: string): string {
+  if (!tieneHtml(texto)) return texto
+  return (new DOMParser().parseFromString(texto, 'text/html').body.textContent ?? '').replace(/\s+/g, ' ').trim()
+}

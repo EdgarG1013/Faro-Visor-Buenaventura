@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { ChevronDown, LoaderCircle, Maximize, Minimize } from 'lucide-react'
 import { useSesion } from '@/hooks/useSesion'
 import { useConsulta } from '@/hooks/useConsulta'
@@ -35,11 +36,16 @@ export function MapaReportes({ modo, idEntidad }: MapaReportesProps) {
   const esAdmin = modo === 'admin'
   const esEntidad = modo === 'entidad'
   const { datos, cargando, error, recargar } = useConsulta(() => listarPuntosMapa(usuario?.id), [usuario?.id])
-  const [alcance, setAlcance] = useState<Alcance>(modo === 'ciudadano' ? 'mios' : 'todos')
+  const [alcance, setAlcance] = useState<Alcance>(modo === 'ciudadano' && !new URLSearchParams(window.location.search).has('reporte') ? 'mios' : 'todos')
   const [filtro, setFiltro] = useState<FiltroEstado>('todos')
   const [leyendaAbierta, setLeyendaAbierta] = useState(false)
   // Ficha del reporte abierta desde el mapa (panel ciudadano)
-  const [ficha, setFicha] = useState<number | null>(null)
+  const [parametros, setParametros] = useSearchParams()
+  const [ficha, setFichaEstado] = useState<number | null>(() => (modo === 'ciudadano' && Number(parametros.get('reporte'))) || null)
+  const setFicha = (id: number | null) => {
+    setFichaEstado(id)
+    if (id === null && parametros.has('reporte')) setParametros({}, { replace: true })
+  }
   const contenedor = useRef<HTMLDivElement>(null)
   const [completa, setCompleta] = useState(false)
   const [simulada, setSimulada] = useState(false)

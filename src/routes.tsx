@@ -5,12 +5,6 @@ import type { DatosRutaPanel } from './components/panel/tipos'
 /** Carga una página en su propio archivo JS, solo cuando se visita. */
 const pagina = (cargar: () => Promise<{ Component: React.ComponentType }>) => async () => cargar()
 
-const enConstruccion = (titulo: string) =>
-  pagina(async () => {
-    const { EnConstruccion } = await import('./pages/EnConstruccion')
-    return { Component: () => <EnConstruccion titulo={titulo} /> }
-  })
-
 /** Panel protegido para un rol, con su layout cargado de forma diferida. */
 const panelProtegido = (roles: Parameters<typeof import('./components/RutaProtegida').RutaProtegida>[0]['roles'], cargarLayout: () => Promise<React.ComponentType>) =>
   pagina(async () => {
@@ -41,8 +35,7 @@ const panel = (titulo: string, extra: Omit<DatosRutaPanel, 'titulo'> = {}): Dato
 
 /**
  * Rutas de la aplicación. La landing va en el paquete inicial; el resto se
- * descarga al visitarlo. Las rutas `enConstruccion` se reemplazan a medida que
- * avance la migración (ver docs/PLAN-MIGRACION.md).
+ * descarga al visitarlo.
  */
 export const router = createBrowserRouter([
   { path: '/', Component: Landing },
@@ -54,10 +47,10 @@ export const router = createBrowserRouter([
   { path: '/restablecer-contrasena', lazy: pagina(() => import('./pages/RestablecerContrasena').then((m) => ({ Component: m.RestablecerContrasena }))) },
 
   // -------- público -------- //
-  { path: '/mapa', lazy: enConstruccion('Mapa de reportes') },
-  { path: '/terminos', lazy: enConstruccion('Términos de servicio') },
-  { path: '/privacidad', lazy: enConstruccion('Política de privacidad') },
-  { path: '/cookies', lazy: enConstruccion('Política de cookies') },
+  { path: '/mapa', lazy: pagina(() => import('./pages/MapaPublico').then((m) => ({ Component: m.MapaPublico }))) },
+  { path: '/terminos', lazy: pagina(() => import('./pages/Terminos').then((m) => ({ Component: m.Terminos }))) },
+  { path: '/privacidad', lazy: pagina(() => import('./pages/Privacidad').then((m) => ({ Component: m.Privacidad }))) },
+  { path: '/cookies', lazy: pagina(() => import('./pages/Cookies').then((m) => ({ Component: m.Cookies }))) },
 
   // -------- panel ciudadano -------- //
   {

@@ -115,6 +115,10 @@ Inicio de sesión, registro y recuperación comparten `LayoutAutenticacion`: a l
 - **Ficha del reporte** (`FichaReportePublico`, en `Ventana`): categoría, estado y número, título y, si es propio, el acceso a su detalle. Pestaña **Detalles** (fechas, entidad, ubicación, descripción, evidencias del reporte y de la comunidad, línea de estados) y pestaña **Validar** (conteo, formulario "¿También viste este problema?" con comentario y hasta 3 fotos o videos, o el estado de la confirmación propia; debajo, las confirmaciones anónimas). Nunca muestra quién hizo el reporte.
 - **Confirmaciones de la comunidad** también aparecen en el detalle del caso (dueño, administración y entidad) cuando hay al menos una.
 
+## Video de "¿Cómo funciona?"
+
+El celular de la sección muestra un video de 30 s, en silencio y en bucle (`CelularVideo`): las 8 funcionalidades en el mismo orden de la lista, con pantallas reales de la app y datos ficticios, toques visibles, resaltes amarillos (`haz`) y un rótulo `hondo` con el número ("3/8 · Ubicación precisa"). El marco es un SVG (cuerpo `hondo` con la pantalla recortada, isla y botones laterales). Se reproduce solo con la sección en pantalla, tiene botón de pausa y, con movimiento reducido, no arranca solo. La fuente editable está en `videos/como-funciona` (HyperFrames: `STORYBOARD.md` y `compositions/escenario.html`); para regenerarlo: `npm run render` en esa carpeta y copiar el MP4 a `public/video/`.
+
 ## Transiciones de sesión
 
 Al iniciar sesión (con correo o Google; no al recargar con la sesión abierta) y al cerrarla aparece una pantalla breve `hondo` con el faro al centro (`FaroAnimado`): los haces se encienden desde la linterna en 650 ms y luego laten, la linterna brilla, y debajo va el saludo en Red Hat Display ("Hola, Ana" / "Hasta pronto, Ana"), una línea de contexto y una barra `haz` de progreso. Entrada: 1,6 s; salida: mínimo 1,3 s y termina en la portada. Entra con un fundido de 200 ms y sale con uno de 300 ms. Con movimiento reducido no hay animación y dura 0,6–0,7 s. El cargador "Verificando tu sesión…" usa el mismo faro en color sobre `niebla`.

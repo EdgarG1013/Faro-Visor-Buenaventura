@@ -1,5 +1,5 @@
 import { Bell, Camera, CheckCheck, History, type LucideIcon, MapPin, MessageSquare, Star, TriangleAlert } from 'lucide-react'
-import { PantallaReporte } from './PantallaReporte'
+import { CelularVideo } from './CelularVideo'
 
 interface Funcion {
   icono: LucideIcon
@@ -46,7 +46,7 @@ export function SeccionComoFunciona() {
 
       <div className="mt-14 grid items-start gap-14 lg:grid-cols-[minmax(0,20rem)_1fr] lg:gap-20">
         <div className="lg:sticky lg:top-28">
-          <PantallaReporte />
+          <CelularVideo />
         </div>
 
         <ol className="space-y-12">

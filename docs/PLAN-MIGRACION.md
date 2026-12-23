@@ -207,7 +207,7 @@ por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
 - [x] Servicios por dominio usados por el panel ciudadano: `usuarioService`, `reporteService`, `adjuntoService`, `notificacionService`, `contenidoService`
 - [x] Sesión global (`contexts/ProveedorSesion.tsx` + `hooks/useSesion.ts`): perfil creado como ciudadano en el primer ingreso
 - [x] `RutaProtegida` por rol, con redirección al panel de cada rol y regreso a la página pedida después de iniciar sesión
-- [ ] Revisar las políticas RLS de cada tabla (el panel asume que el ciudadano puede leer y escribir sus reportes, adjuntos, calificaciones y notificaciones)
+- [x] Políticas RLS reales por rol (migraciones 1 a 5, probadas en `supabase/pruebas`)
   - **Hallazgo (2026-12-21):** sin iniciar sesión se pueden leer `reporte`, `auditoria_reporte` (que guarda filas completas en `valores_anteriores`/`valores_nuevos`) y `usuario` (datos personales, incluido el correo). Hay que restringir `usuario` y `auditoria_reporte` a su dueño y a la administración, y decidir qué columnas de `reporte` son públicas para el mapa.
   - Casi todos los adjuntos antiguos tienen `tipo = 'documento'` aunque sean fotos o videos (error de la plataforma anterior). El panel decide el tipo por la extensión; opcionalmente se puede corregir la columna con un `update` por extensión.
   - La auditoría tiene dos formatos (aplicación `{campo: {anterior, nuevo}}` y trigger `{campo: true}` + filas completas) y casi cada cambio queda duplicado; el panel los normaliza y une (`lib/historial.ts`).
@@ -215,7 +215,7 @@ por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
 ### Fase 2: Autenticación
 
 - [x] Pantallas de iniciar sesión (correo y Google), registro y recuperar contraseña
-- [ ] Restablecer contraseña (página de destino del enlace del correo)
+- [x] Restablecer contraseña (página de destino del enlace del correo)
 - [x] Creación del perfil en `usuario` en el primer ingreso (antes estaba en `App.tsx`)
 
 ### Fase 3: Panel ciudadano
@@ -252,17 +252,19 @@ por un `toast` de bienvenida: hacen esperar al usuario sin aportar nada.
 - [x] Solo superadmin: entidades (crear, editar, activar, eliminar; usuario asignado por correo), administradores (crear con cliente aparte para no cerrar la sesión, cambiar tipo, activar o desactivar), testimonios (publicar, ocultar, eliminar) e imágenes del hero (subir o enlazar, ordenar, quitar)
 - [x] Secciones por rol, como la plataforma anterior (`permisos_paneles` y `tipo_admin` se eliminan en la migración)
 - [x] Solo superadmin: Usuarios (lista con filtros y ficha emergente: datos, reportes, calificaciones, respuestas, cambios y últimos accesos; activar o desactivar la cuenta) y Auditoría (cambios de reportes, usuarios, entidades, testimonios e imágenes, con autor e IP; inicios y cierres de sesión con IP y dispositivo)
-- [ ] Aplicar las migraciones de `supabase/migrations` (limpieza, auditoría y RLS reales) junto con el redespliegue: ver `docs/BASE-DE-DATOS.md`
+- [x] Aplicar las migraciones de `supabase/migrations` (limpieza, auditoría y RLS reales) junto con el redespliegue: ver `docs/BASE-DE-DATOS.md`
 - [ ] Probar con cuentas reales de administrador y superadministrador
 - **Decisiones:** el "Verificador" de la plataforma anterior (diagnóstico de la base) no se migró; los administradores no se borran (solo se desactivan) porque borrar la fila de `usuario` dejaba la cuenta de acceso huérfana.
 
 ### Fase 6: Infraestructura
 
-- [ ] Mover `supabase/` (config, migraciones, `functions/send-email`) y renombrar la marca en las plantillas de correo
-- [ ] Keepalive (script + GitHub Action), `vercel.json` con *rewrites* para React Router
-- [ ] PWA (service worker), `sitemap.xml`, metadatos Open Graph con imagen
+- [x] `supabase/` en este repositorio (migraciones, pruebas, `send-email` segura, `enviar-oficio`) y correos con la marca nueva
+- [x] `vercel.json` con *rewrites* para React Router
+- [x] Keepalive (`scripts/supabase-keepalive.mjs` + `.github/workflows/supabase-keepalive.yml`, cada 48 h; necesita los secretos del repositorio)
+- [ ] PWA (service worker), `sitemap.xml`, imagen Open Graph (los demás metadatos ya están)
+- [x] Mapa público (`/mapa`) y páginas de términos, privacidad (Ley 1581 de 2012) y cookies; correo de contacto en `VITE_CORREO_CONTACTO`
 
 ### Fase 7: Cierre
 
 - [ ] Prueba de punta a punta con cada rol
-- [ ] Archivar el repositorio viejo
+- [x] Archivar el repositorio viejo y retirarlo de Vercel
