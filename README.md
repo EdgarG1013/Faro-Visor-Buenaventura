@@ -39,7 +39,7 @@ Reportes ciudadanos de Buenaventura: del problema en tu calle a la entidad que l
 
 Es el cambio de marca y la reescritura de la antigua *Plataforma de Reporte y Atención de Quejas Ciudadanas*. Este repositorio contiene la **aplicación web**, construida con React, TypeScript y Vite sobre Supabase. Incluye:
 
-- **Sitio público:** landing con el faro iluminando el mapa real de Buenaventura, fotos de la ciudad gestionables por el superadministrador, tipos de reporte, proceso de seguimiento, testimonios y preguntas frecuentes.
+- **Sitio público:** mapa público de reportes (sin datos de quién reporta), páginas de términos, privacidad y cookies, y landing con el faro iluminando el mapa real de Buenaventura, fotos de la ciudad gestionables por el superadministrador, tipos de reporte, proceso de seguimiento, testimonios y preguntas frecuentes.
 - **Autenticación:** registro, inicio de sesión (también con Google) y recuperación de contraseña con Supabase Auth.
 - **Panel ciudadano:** inicio, mis reportes, nuevo reporte con mapa y evidencias, detalle con seguimiento, calificación y reapertura, mapa de la ciudad, notificaciones en tiempo real y perfil. Barra lateral contraíble en pantallas medianas y grandes, y pestañas inferiores estilo Android en el celular.
 - **Panel de administración:** inicio, gestión y detalle de casos (estado, prioridad, entidad y notas con aviso automático), mapa y estadísticas. El superadministrador suma usuarios (con la ficha de cada cuenta), entidades, administradores, testimonios, imágenes de la portada y auditoría de cambios y accesos con IP. En el celular, pestañas para lo principal y un cajón "Más" con todas las secciones.
@@ -137,12 +137,15 @@ La aplicación queda en `http://localhost:3000`. Completa el archivo `.env` con 
 | :-- | :-- |
 | `VITE_SUPABASE_URL` | URL del proyecto de Supabase, por ejemplo `https://tu-proyecto.supabase.co` |
 | `VITE_SUPABASE_ANON_KEY` | Clave anónima (pública) del proyecto; la seguridad depende de las políticas RLS |
+| `VITE_CORREO_CONTACTO` | Correo para solicitudes de datos personales (aparece en las páginas legales) |
 
 Sin estas variables, la landing usa fotos y testimonios de ejemplo (marcados como tales) y los formularios de acceso muestran un aviso de configuración.
 
 ### Despliegue (Vercel)
 
-`vercel.json` envía todas las rutas a `index.html` (la app maneja sus rutas; sin esto, los enlaces de los correos y el regreso de Google dan 404) y cachea los archivos de `assets/`. En Vercel solo hacen falta las variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+`vercel.json` envía todas las rutas a `index.html` (la app maneja sus rutas; sin esto, los enlaces de los correos y el regreso de Google dan 404) y cachea los archivos de `assets/`. En Vercel hacen falta las variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y `VITE_CORREO_CONTACTO`.
+
+**Keepalive:** la Action `.github/workflows/supabase-keepalive.yml` evita que Supabase pause el proyecto gratuito (cada 48 horas). Necesita los secretos del repositorio `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (Settings → Secrets and variables → Actions); se puede probar a mano desde la pestaña Actions con *Run workflow*.
 
 En Supabase → Authentication → URL Configuration:
 
@@ -172,6 +175,8 @@ src/
 ├── pages/        una página por ruta
 ├── styles/       tokens de marca y escala tipográfica (globals.css)
 └── routes.tsx    rutas con carga diferida
+videos/
+└── como-funciona/  video de la sección "¿Cómo funciona?" (HyperFrames; el MP4 publicado está en public/video)
 supabase/
 ├── migrations/   limpieza del esquema, auditoría y políticas RLS (sin aplicar aún)
 ├── pruebas/      pruebas de las políticas en un PostgreSQL local
